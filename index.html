@@ -66,6 +66,7 @@
       navigator.serviceWorker.register('push_sw.js').then(function (r) { reg = r; }).catch(function () {});
       navigator.serviceWorker.addEventListener('message', function (ev) {
         if (ev.data && ev.data.type === 'open-chat' && ev.data.conv) { window.maydanOpenChat = ev.data.conv; }
+        if (ev.data && ev.data.type === 'new-message') { window.maydanDirty = true; }
       });
     }
     var m = /#chat-([0-9a-f-]{36})/.exec(location.hash || '');
@@ -106,6 +107,7 @@
             return sub.unsubscribe().then(function () { return ep; }, function () { return ep; });
           }).catch(function () { return ''; });
       },
+      takeDirty: function () { var d = !!window.maydanDirty; window.maydanDirty = false; return d; },
       takeOpenChat: function () { var c = window.maydanOpenChat || ''; window.maydanOpenChat = null; return c; }
     };
   })();

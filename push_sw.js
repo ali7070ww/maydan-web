@@ -5,6 +5,10 @@ self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener('push', (e) => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (_) { d = { body: e.data && e.data.text() }; }
+  // نبّه الصفحة المفتوحة لتجلب الجديد (قد يكون اتصالها المباشر انقطع في الخلفية)
+  self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+    for (const c of list) c.postMessage({ type: 'new-message', conv: d.conv || null });
+  });
   e.waitUntil(
     self.registration.showNotification(d.title || 'ميدان', {
       body: d.body || 'رسالة جديدة',
