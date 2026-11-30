@@ -107,6 +107,14 @@
             return sub.unsubscribe().then(function () { return ep; }, function () { return ep; });
           }).catch(function () { return ''; });
       },
+      setBadge: function (n) {
+        try {
+          if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({ type: 'badge', n: n });
+          else if (reg && reg.active) reg.active.postMessage({ type: 'badge', n: n });
+          if (n > 0 && navigator.setAppBadge) navigator.setAppBadge(n);
+          else if (navigator.clearAppBadge) navigator.clearAppBadge();
+        } catch (e) {}
+      },
       takeDirty: function () { var d = !!window.maydanDirty; window.maydanDirty = false; return d; },
       takeOpenChat: function () { var c = window.maydanOpenChat || ''; window.maydanOpenChat = null; return c; }
     };
