@@ -58,6 +58,49 @@
     For more details:
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
+  <script>
+  // جسر الإشعارات بين التطبيق والمتصفح
+  (function () {
+    var reg = null;
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('push_sw.js').then(function (r) { reg = r; }).catch(function () {});
+      navigator.serviceWorker.addEventListener('message', function (ev) {
+        if (ev.data && ev.data.type === 'open-chat' && ev.data.conv) { window.maydanOpenChat = ev.data.conv; }
+      });
+    }
+    var m = /#chat-([0-9a-f-]{36})/.exec(location.hash || '');
+    if (m) { window.maydanOpenChat = m[1]; history.replaceState(null, '', location.pathname); }
+    function b64ToBytes(s) {
+      var pad = '='.repeat((4 - s.length % 4) % 4);
+      var raw = atob((s + pad).replace(/-/g, '+').replace(/_/g, '/'));
+      var out = new Uint8Array(raw.length);
+      for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+      return out;
+    }
+    window.maydanPush = {
+      // unsupported | needs-install | default | granted | denied
+      status: function () {
+        if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+          var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+          var standalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+          return (ios && !standalone) ? 'needs-install' : 'unsupported';
+        }
+        return Notification.permission;
+      },
+      subscribe: function (vapidKey) {
+        return Notification.requestPermission().then(function (perm) {
+          if (perm !== 'granted') throw new Error('denied');
+          return navigator.serviceWorker.ready;
+        }).then(function (r) {
+          return r.pushManager.getSubscription().then(function (old) {
+            return old || r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(vapidKey) });
+          });
+        }).then(function (sub) { return JSON.stringify(sub.toJSON()); });
+      },
+      takeOpenChat: function () { var c = window.maydanOpenChat || ''; window.maydanOpenChat = null; return c; }
+    };
+  })();
+  </script>
   <script>window.addEventListener('flutter-first-frame',function(){var e=document.getElementById('splash');if(e)e.remove();});</script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
