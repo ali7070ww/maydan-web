@@ -97,6 +97,15 @@
           });
         }).then(function (sub) { return JSON.stringify(sub.toJSON()); });
       },
+      unsubscribe: function () {
+        if (!('serviceWorker' in navigator)) return Promise.resolve('');
+        return navigator.serviceWorker.ready.then(function (r) { return r.pushManager.getSubscription(); })
+          .then(function (sub) {
+            if (!sub) return '';
+            var ep = sub.endpoint;
+            return sub.unsubscribe().then(function () { return ep; }, function () { return ep; });
+          }).catch(function () { return ''; });
+      },
       takeOpenChat: function () { var c = window.maydanOpenChat || ''; window.maydanOpenChat = null; return c; }
     };
   })();
