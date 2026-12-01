@@ -55,6 +55,13 @@
           localStorage.setItem('maydan.guestKey', k && /^[A-Za-z0-9_-]{8,128}$/.test(k) ? k : '');
           history.replaceState(null, '', location.pathname + location.hash);
         }
+        // رابط دخول العضو ?l=… (ومعه مفتاح الجهاز في أيقونة الشاشة الرئيسية)
+        var l = new URLSearchParams(location.search).get('l');
+        if (l && /^[A-Za-z0-9_-]{8,128}$/.test(l)) {
+          localStorage.setItem('maydan.loginToken', l);
+          localStorage.setItem('maydan.loginKey', k && /^[A-Za-z0-9_-]{8,128}$/.test(k) ? k : '');
+          history.replaceState(null, '', location.pathname + location.hash);
+        }
       } catch (e) {}
     })();
     // إضافة التطبيق للشاشة الرئيسية
@@ -62,6 +69,9 @@
     window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.maydanInstallEvt = e; });
     window.maydanInstall = {
       // الضيف في المتصفح: يوضع الرابط + مفتاح الجهاز في العنوان، فتحفظه «إضافة للشاشة الرئيسية»
+      loginUrl: function (l, k) {
+        try { history.replaceState(null, '', location.pathname + '?l=' + encodeURIComponent(l) + '&k=' + encodeURIComponent(k) + location.hash); } catch (e) {}
+      },
       guestUrl: function (g, k) {
         try { history.replaceState(null, '', location.pathname + '?g=' + encodeURIComponent(g) + '&k=' + encodeURIComponent(k) + location.hash); } catch (e) {}
       },
