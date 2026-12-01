@@ -42,33 +42,52 @@
   <link rel="icon" type="image/png" href="favicon.png"/>
 
   <title>ميدان</title>
-  <link rel="manifest" href="manifest.json">
   <script>
-    // رابط الضيف ?g=… : نحفظ الرمز على الجهاز ونزيله من العنوان
+    // روابط الدخول بدون رقم: ?g=… (ضيف) أو ?l=… (عضو)، ومعها k = مفتاح الجهاز.
+    // نحفظها على الجهاز، ثم نضع عنوان الجهاز (الرابط + المفتاح) قبل تحميل أي شي،
+    // لأن الآيفون يحفظ لأيقونة الشاشة الرئيسية عنوان الصفحة وقت تحميلها.
     (function () {
+      var ok = function (v) { return !!v && /^[A-Za-z0-9_-]{8,128}$/.test(v); };
+      var ls = window.localStorage;
+      var get = function (n) { try { return ls.getItem('maydan.' + n) || ''; } catch (e) { return ''; } };
+      var set = function (n, v) { try { ls.setItem('maydan.' + n, v); } catch (e) {} };
       try {
-        var g = new URLSearchParams(location.search).get('g');
-        var k = new URLSearchParams(location.search).get('k');
-        if (g && /^[A-Za-z0-9_-]{8,128}$/.test(g)) {
-          localStorage.setItem('maydan.guestToken', g);
-          // مفتاح الجهاز: يفتح أيقونة الشاشة الرئيسية بدخول الضيف نفسه
-          localStorage.setItem('maydan.guestKey', k && /^[A-Za-z0-9_-]{8,128}$/.test(k) ? k : '');
-          history.replaceState(null, '', location.pathname + location.hash);
+        var q = new URLSearchParams(location.search);
+        var g = q.get('g'), l = q.get('l'), k = q.get('k');
+        if (ok(g)) { set('guestToken', g); set('guestKey', ok(k) ? k : ''); }
+        if (ok(l)) { set('loginToken', l); set('loginKey', ok(k) ? k : ''); }
+        // نسخة احتياطية في كوكي (الآيفون ينسخ الكوكيز للأيقونة عند إضافتها)
+        var dir = location.pathname.replace(/[^/]*$/, '');
+        var cookie = function (n) {
+          var m = document.cookie.match(new RegExp('(?:^|; )maydan_' + n + '=([^;]*)'));
+          return m ? decodeURIComponent(m[1]) : '';
+        };
+        var hasSession = false;
+        for (var i = 0; i < ls.length; i++) { if (/^sb-.*-auth-token$/.test(ls.key(i))) hasSession = true; }
+        if (!hasSession && !ok(g) && !ok(l) && !get('loginToken') && !get('guestToken')) {
+          var cl = cookie('l'), ck = cookie('k'), cg = cookie('g');
+          if (ok(cl) && ok(ck) && cl !== get('loginSignedOut')) { set('loginToken', cl); set('loginKey', ck); }
+          else if (ok(cg) && ok(ck)) { set('guestToken', cg); set('guestKey', ck); }
         }
-        // رابط دخول العضو ?l=… (ومعه مفتاح الجهاز في أيقونة الشاشة الرئيسية)
-        var l = new URLSearchParams(location.search).get('l');
-        if (l && /^[A-Za-z0-9_-]{8,128}$/.test(l)) {
-          localStorage.setItem('maydan.loginToken', l);
-          localStorage.setItem('maydan.loginKey', k && /^[A-Za-z0-9_-]{8,128}$/.test(k) ? k : '');
-          history.replaceState(null, '', location.pathname + location.hash);
-        }
+        // عنوان هذا الجهاز
+        var ld = get('loginDevice'), lk = get('loginDeviceKey'), gd = get('guestDevice'), gk = get('guestDeviceKey');
+        var url = location.pathname;
+        var keep = function (n, v) { document.cookie = 'maydan_' + n + '=' + encodeURIComponent(v) + '; max-age=31536000; path=' + dir + '; SameSite=Lax'; };
+        if (ok(ld) && ok(lk)) { url += '?l=' + ld + '&k=' + lk; keep('l', ld); keep('k', lk); }
+        else if (ok(gd) && ok(gk)) { url += '?g=' + gd + '&k=' + gk; keep('g', gd); keep('k', gk); }
+        history.replaceState(null, '', url + location.hash);
       } catch (e) {}
     })();
+  </script>
+  <link rel="manifest" href="manifest.json">
+  <script>
     // إضافة التطبيق للشاشة الرئيسية
     window.maydanInstallEvt = null;
     window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.maydanInstallEvt = e; });
     window.maydanInstall = {
       // الضيف في المتصفح: يوضع الرابط + مفتاح الجهاز في العنوان، فتحفظه «إضافة للشاشة الرئيسية»
+      // بعد أول دخول: إعادة تحميل مرة وحدة بعنوان الجهاز (تحفظه الأيقونة)
+      reload: function () { try { location.reload(); } catch (e) {} },
       loginUrl: function (l, k) {
         try { history.replaceState(null, '', location.pathname + '?l=' + encodeURIComponent(l) + '&k=' + encodeURIComponent(k) + location.hash); } catch (e) {}
       },
