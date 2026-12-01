@@ -44,6 +44,38 @@
   <title>ميدان</title>
   <link rel="manifest" href="manifest.json">
   <script>
+    // رابط الضيف ?g=… : نحفظ الرمز على الجهاز ونزيله من العنوان
+    (function () {
+      try {
+        var g = new URLSearchParams(location.search).get('g');
+        if (g && /^[A-Za-z0-9_-]{8,128}$/.test(g)) {
+          localStorage.setItem('maydan.guestToken', g);
+          history.replaceState(null, '', location.pathname + location.hash);
+        }
+      } catch (e) {}
+    })();
+    // إضافة التطبيق للشاشة الرئيسية
+    window.maydanInstallEvt = null;
+    window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.maydanInstallEvt = e; });
+    window.maydanInstall = {
+      // standalone | prompt | ios | ios-other | inapp | other
+      mode: function () {
+        var ua = navigator.userAgent || '';
+        if (window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches) return 'standalone';
+        if (/FBAN|FBAV|Instagram|Line\/|Snapchat|WhatsApp|wv\)/i.test(ua)) return 'inapp';
+        if (window.maydanInstallEvt) return 'prompt';
+        if (/iphone|ipad|ipod/i.test(ua)) return /CriOS|FxiOS|EdgiOS/i.test(ua) ? 'ios-other' : 'ios';
+        return 'other';
+      },
+      prompt: function () {
+        var e = window.maydanInstallEvt;
+        if (!e) return Promise.resolve(false);
+        e.prompt();
+        return e.userChoice.then(function (c) { window.maydanInstallEvt = null; return c && c.outcome === 'accepted'; });
+      }
+    };
+  </script>
+  <script>
     // تصدير PDF: يفتح نسخة للطباعة في نافذة جديدة (منها «حفظ كـ PDF»)
     window.maydanPrint = function (html) {
       var w = window.open('', '_blank');
