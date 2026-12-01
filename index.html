@@ -43,6 +43,23 @@
 
   <title>ميدان</title>
   <link rel="manifest" href="manifest.json">
+  <script>
+    // تصدير PDF: يفتح نسخة للطباعة في نافذة جديدة (منها «حفظ كـ PDF»)
+    window.maydanPrint = function (html) {
+      var w = window.open('', '_blank');
+      if (!w) {
+        var f = document.createElement('iframe');
+        f.style.cssText = 'position:fixed;width:0;height:0;border:0;right:0;bottom:0';
+        document.body.appendChild(f);
+        f.contentDocument.open(); f.contentDocument.write(html); f.contentDocument.close();
+        setTimeout(function () { f.contentWindow.focus(); f.contentWindow.print(); setTimeout(function(){ f.remove(); }, 60000); }, 700);
+        return true;
+      }
+      w.document.open(); w.document.write(html); w.document.close();
+      setTimeout(function () { try { w.focus(); w.print(); } catch (e) {} }, 700);
+      return true;
+    };
+  </script>
 </head>
 <body style="margin:0;background:#1D6B3E">
   <div id="splash" style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:system-ui,sans-serif;color:#fff">
