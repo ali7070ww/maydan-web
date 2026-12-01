@@ -1,7 +1,6 @@
 {
     "name": "ميدان",
     "short_name": "ميدان",
-    "start_url": ".",
     "display": "standalone",
     "background_color": "#1D6B3E",
     "theme_color": "#1D6B3E",

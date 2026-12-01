@@ -48,8 +48,11 @@
     (function () {
       try {
         var g = new URLSearchParams(location.search).get('g');
+        var k = new URLSearchParams(location.search).get('k');
         if (g && /^[A-Za-z0-9_-]{8,128}$/.test(g)) {
           localStorage.setItem('maydan.guestToken', g);
+          // مفتاح الجهاز: يفتح أيقونة الشاشة الرئيسية بدخول الضيف نفسه
+          localStorage.setItem('maydan.guestKey', k && /^[A-Za-z0-9_-]{8,128}$/.test(k) ? k : '');
           history.replaceState(null, '', location.pathname + location.hash);
         }
       } catch (e) {}
@@ -58,6 +61,10 @@
     window.maydanInstallEvt = null;
     window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.maydanInstallEvt = e; });
     window.maydanInstall = {
+      // الضيف في المتصفح: يوضع الرابط + مفتاح الجهاز في العنوان، فتحفظه «إضافة للشاشة الرئيسية»
+      guestUrl: function (g, k) {
+        try { history.replaceState(null, '', location.pathname + '?g=' + encodeURIComponent(g) + '&k=' + encodeURIComponent(k) + location.hash); } catch (e) {}
+      },
       // standalone | prompt | ios | ios-other | inapp | other
       mode: function () {
         var ua = navigator.userAgent || '';
