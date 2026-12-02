@@ -41,10 +41,11 @@
   // قبل أي رسم: ألوان آخر مظهر اختاره المستخدم لشريط الحالة وخلفية الصفحة
   (function () {
     try {
+      // أثناء شاشة البداية: شريط الحالة بنفس بنفسجي أعلاها، والتطبيق يضبط لونه بعد ما يفتح
+      document.querySelector('meta[name=theme-color]').setAttribute('content', '#7C3AED');
+      document.documentElement.style.background = '#7C3AED';
       var c = JSON.parse(localStorage.getItem('maydan.chrome') || 'null');
       if (!c) return;
-      document.querySelector('meta[name=theme-color]').setAttribute('content', c.top);
-      document.documentElement.style.background = c.top;
       document.documentElement.style.colorScheme = c.dark ? 'dark' : 'light';
     } catch (e) {}
   })();
@@ -146,7 +147,7 @@
 <body style="margin:0">
   <style>
     @font-face { font-family: 'ReadexSplash'; font-weight: 700; font-display: swap; src: url('assets/assets/fonts/ReadexPro-Bold.ttf') format('truetype'); }
-    #splash { position: fixed; inset: 0; z-index: 9; background: linear-gradient(135deg, #D946EF 0%, #7C3AED 45%, #4C1D95 100%); --w: min(42vw, 210px); }
+    #splash { position: fixed; inset: 0; z-index: 9; background: radial-gradient(circle 70vmax at 0% 50%, rgba(217,70,239,.55), rgba(217,70,239,0) 60%), linear-gradient(180deg, #7C3AED 0%, #6D28D9 50%, #4C1D95 100%); --w: min(42vw, 210px); }
     #splash svg { position: absolute; left: 50%; top: 50%; width: var(--w); height: calc(var(--w) * 122 / 148); transform: translate(-50%, -50%); }
     #splash div { position: absolute; left: 0; right: 0; top: calc(50% + var(--w) * 61 / 148 + 16px); text-align: center; color: #FFFFFF; font: 700 28px/1.2 'ReadexSplash', system-ui, sans-serif; }
   </style>
@@ -157,7 +158,7 @@
   </div>
   </div>
   <!--
-    You can customize the "flutter_bootstrap.js?v=20261202133910" script.
+    You can customize the "flutter_bootstrap.js?v=20261202134846" script.
     This is useful to provide a custom configuration to the Flutter loader
     or to give the user feedback during the initialization process.
 
@@ -242,6 +243,6 @@
     var e = document.getElementById('splash'); if (e) e.remove();
   });
   </script>
-  <script src="flutter_bootstrap.js?v=20261202133910" async></script>
+  <script src="flutter_bootstrap.js?v=20261202134846" async></script>
 </body>
 </html>
