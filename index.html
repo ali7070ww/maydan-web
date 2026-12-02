@@ -167,7 +167,7 @@
   </div>
   </div>
   <!--
-    You can customize the "flutter_bootstrap.js?v=20261203023038" script.
+    You can customize the "flutter_bootstrap.js?v=20261203024240" script.
     This is useful to provide a custom configuration to the Flutter loader
     or to give the user feedback during the initialization process.
 
@@ -248,12 +248,83 @@
     document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
     try { localStorage.setItem('maydan.chrome', JSON.stringify({ top: top, bottom: bottom, dark: dark })); } catch (e) {}
   };
+  // ---------- الصور والفيديو ----------
+  // يفتح الكاميرا مباشرة (capture) أو معرض الصور (multiple)، ويرجع الملفات كبايتات
+  window.maydanPickMedia = function (accept, multiple, capture) {
+    return new Promise(function (resolve) {
+      var input = document.createElement('input');
+      input.type = 'file';
+      input.accept = accept;
+      input.multiple = !!multiple;
+      if (capture) input.setAttribute('capture', capture);
+      input.style.display = 'none';
+      input.addEventListener('change', async function () {
+        var out = [];
+        var files = Array.from(input.files || []);
+        for (var i = 0; i < files.length; i++) {
+          var f = files[i];
+          out.push({ name: f.name || ('media' + i), type: f.type || '', bytes: new Uint8Array(await f.arrayBuffer()) });
+        }
+        input.remove();
+        resolve(out);
+      });
+      input.addEventListener('cancel', function () { input.remove(); resolve([]); });
+      document.body.appendChild(input);
+      input.click();
+    });
+  };
+  // يصغّر الصورة بمحرّك المتصفح (أسرع بكثير، ويفهم HEIC في الآيفون)، ويضيف ختم الموقع لو طُلب
+  window.maydanImage = async function (bytes, type, maxSide, quality, stamp) {
+    try {
+      var blob = new Blob([bytes], { type: type || 'image/jpeg' });
+      var src;
+      try {
+        src = await createImageBitmap(blob, { imageOrientation: 'from-image' });
+      } catch (e) {
+        src = new Image();
+        src.src = URL.createObjectURL(blob);
+        await src.decode();
+      }
+      var w = src.width, h = src.height, k = Math.min(1, maxSide / Math.max(w, h));
+      var cw = Math.round(w * k), ch = Math.round(h * k);
+      var c = document.createElement('canvas');
+      c.width = cw; c.height = ch;
+      var g = c.getContext('2d');
+      g.imageSmoothingQuality = 'high';
+      g.drawImage(src, 0, 0, cw, ch);
+      if (stamp && stamp.length) {
+        var fs = Math.max(15, Math.round(Math.min(cw, ch) * 0.034));
+        var pad = Math.round(fs * 0.9), lh = Math.round(fs * 1.4);
+        var band = pad * 2 + lh * stamp.length;
+        var grad = g.createLinearGradient(0, ch - band * 1.7, 0, ch);
+        grad.addColorStop(0, 'rgba(0,0,0,0)');
+        grad.addColorStop(1, 'rgba(0,0,0,0.62)');
+        g.fillStyle = grad;
+        g.fillRect(0, ch - band * 1.7, cw, band * 1.7);
+        g.direction = 'rtl';
+        g.textAlign = 'right';
+        g.textBaseline = 'bottom';
+        g.shadowColor = 'rgba(0,0,0,0.45)';
+        g.shadowBlur = Math.round(fs * 0.3);
+        for (var i = 0; i < stamp.length; i++) {
+          g.fillStyle = i === 0 ? '#FFFFFF' : 'rgba(255,255,255,0.88)';
+          g.font = (i === 0 ? '700 ' : '500 ') + (i === 0 ? fs : Math.round(fs * 0.86)) + 'px -apple-system, system-ui, "Segoe UI", Tahoma, sans-serif';
+          g.fillText(stamp[i], cw - pad, ch - pad - lh * (stamp.length - 1 - i));
+        }
+      }
+      var out = await new Promise(function (r) { c.toBlob(r, 'image/jpeg', quality); });
+      if (!out) return null;
+      return new Uint8Array(await out.arrayBuffer());
+    } catch (e) {
+      return null;
+    }
+  };
   // بعد تغيير لوحة الألوان: الآيفون يقرأ لون شريط الحالة عند الفتح فقط
   window.maydanReload = function () { location.reload(); };
   window.addEventListener('flutter-first-frame', function () {
     var e = document.getElementById('splash'); if (e) e.remove();
   });
   </script>
-  <script src="flutter_bootstrap.js?v=20261203023038" async></script>
+  <script src="flutter_bootstrap.js?v=20261203024240" async></script>
 </body>
 </html>
