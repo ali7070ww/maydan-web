@@ -167,7 +167,7 @@
   </div>
   </div>
   <!--
-    You can customize the "flutter_bootstrap.js?v=20261203014655" script.
+    You can customize the "flutter_bootstrap.js?v=20261203021120" script.
     This is useful to provide a custom configuration to the Flutter loader
     or to give the user feedback during the initialization process.
 
@@ -248,10 +248,12 @@
     document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
     try { localStorage.setItem('maydan.chrome', JSON.stringify({ top: top, bottom: bottom, dark: dark })); } catch (e) {}
   };
+  // بعد تغيير لوحة الألوان: الآيفون يقرأ لون شريط الحالة عند الفتح فقط
+  window.maydanReload = function () { location.reload(); };
   window.addEventListener('flutter-first-frame', function () {
     var e = document.getElementById('splash'); if (e) e.remove();
   });
   </script>
-  <script src="flutter_bootstrap.js?v=20261203014655" async></script>
+  <script src="flutter_bootstrap.js?v=20261203021120" async></script>
 </body>
 </html>
