@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <!--
+    If you are serving your web app in a path other than the root, change the
+    href value below to reflect the base path you are serving from.
+
+    The path provided below has to start and end with a slash "/" in order for
+    it to work correctly.
+
+    For more details:
+    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
+
+    This is a placeholder for base href that will be replaced by the value of
+    the `--base-href` argument provided to `flutter build`.
+  -->
+  <base href="./">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="ميدان — محادثات المشاريع ومهامها واعتماداتها">
+
+  <!--
+    Uncomment the tag below to lay the app out underneath the parts of the
+    screen that the device obstructs, such as a display cutout, the rounded
+    corners of the screen, or a home indicator.
+
+    Without it, the browser keeps the app clear of them, and `SafeArea` and
+    `MediaQuery.paddingOf` report no padding. With it, the app covers the whole
+    screen, and it is up to the app to keep its own content out of the way,
+    which is what `SafeArea` is for.
+  -->
+  <!-- شريط الحالة فاتح بلون الصفحة ونص الساعة غامق (الرأس فاتح) -->
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="preload" href="assets/assets/fonts/ReadexPro-Bold.ttf" as="font" type="font/ttf" crossorigin>
+  <meta name="theme-color" content="#FFFFFF">
+  <script>
+  // قبل أي رسم: ألوان آخر مظهر اختاره المستخدم لشريط الحالة وخلفية الصفحة
+  (function () {
+    try {
+      // الآيفون يثبّت لون شريط الحالة عند الفتح: نستخدم لون الصفحة المحفوظ من آخر مظهر،
+      // وشاشة البداية بنفس اللون فما يطلع شريط مختلف فوقها
+      var c = JSON.parse(localStorage.getItem('maydan.chrome') || 'null');
+      var top = c && c.top ? c.top : '#FFFFFF';
+      var h = top.replace('#', ''), n = parseInt(h.length === 3 ? h.replace(/./g, '$&$&') : h, 16);
+      // لون غامق محفوظ من النسخة السابقة (الرأس الغامق) والمظهر فاتح؟ نرجع للأبيض
+      var dark = ((n >> 16) & 255) * .299 + ((n >> 8) & 255) * .587 + (n & 255) * .114 < 110;
+      if (dark && !(c && c.dark)) { top = '#FFFFFF'; dark = false; }
+      document.querySelector('meta[name=theme-color]').setAttribute('content', top);
+      document.documentElement.style.background = top;
+      document.documentElement.style.setProperty('--splash', top);
+      document.documentElement.style.setProperty('--splash-fg', dark ? '#FFFFFF' : '#2A2438');
+      if (c) document.documentElement.style.colorScheme = c.dark ? 'dark' : 'light';
+    } catch (e) {}
+  })();
+  </script>
+  <meta name="apple-mobile-web-app-title" content="ميدان">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=midan2">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png?v=midan2"/>
+  <link rel="preload" href="icons/Icon-512.png?v=midan2" as="image">
+
+  <title>ميدان</title>
+  <script>
+    // روابط الدخول بدون رقم: ?g=… (ضيف) أو ?l=… (عضو)، ومعها k = مفتاح الجهاز.
+    // نحفظها على الجهاز، ثم نضع عنوان الجهاز (الرابط + المفتاح) قبل تحميل أي شي،
+    // لأن الآيفون يحفظ لأيقونة الشاشة الرئيسية عنوان الصفحة وقت تحميلها.
+    (function () {
+      var ok = function (v) { return !!v && /^[A-Za-z0-9_-]{8,128}$/.test(v); };
+      var ls = window.localStorage;
+      var get = function (n) { try { return ls.getItem('maydan.' + n) || ''; } catch (e) { return ''; } };
+      var set = function (n, v) { try { ls.setItem('maydan.' + n, v); } catch (e) {} };
+      try {
+        var q = new URLSearchParams(location.search);
+        var g = q.get('g'), l = q.get('l'), k = q.get('k');
+        if (ok(g)) { set('guestToken', g); set('guestKey', ok(k) ? k : ''); }
+        if (ok(l)) { set('loginToken', l); set('loginKey', ok(k) ? k : ''); }
+        // نسخة احتياطية في كوكي (الآيفون ينسخ الكوكيز للأيقونة عند إضافتها)
+        var dir = location.pathname.replace(/[^/]*$/, '');
+        var cookie = function (n) {
+          var m = document.cookie.match(new RegExp('(?:^|; )maydan_' + n + '=([^;]*)'));
+          return m ? decodeURIComponent(m[1]) : '';
+        };
+        var hasSession = false;
+        for (var i = 0; i < ls.length; i++) { if (/^sb-.*-auth-token$/.test(ls.key(i))) hasSession = true; }
+        if (!hasSession && !ok(g) && !ok(l) && !get('loginToken') && !get('guestToken')) {
+          var cl = cookie('l'), ck = cookie('k'), cg = cookie('g');
+          if (ok(cl) && ok(ck) && cl !== get('loginSignedOut')) { set('loginToken', cl); set('loginKey', ck); }
+          else if (ok(cg) && ok(ck)) { set('guestToken', cg); set('guestKey', ck); }
+        }
+        // عنوان هذا الجهاز
+        var ld = get('loginDevice'), lk = get('loginDeviceKey'), gd = get('guestDevice'), gk = get('guestDeviceKey');
+        var url = location.pathname;
+        var keep = function (n, v) { document.cookie = 'maydan_' + n + '=' + encodeURIComponent(v) + '; max-age=31536000; path=' + dir + '; SameSite=Lax'; };
+        if (ok(ld) && ok(lk)) { url += '?l=' + ld + '&k=' + lk; keep('l', ld); keep('k', lk); }
+        else if (ok(gd) && ok(gk)) { url += '?g=' + gd + '&k=' + gk; keep('g', gd); keep('k', gk); }
+        history.replaceState(null, '', url + location.hash);
+      } catch (e) {}
+    })();
+  </script>
+  
+  <script>
+    // إضافة التطبيق للشاشة الرئيسية
+    window.maydanInstallEvt = null;
+    window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.maydanInstallEvt = e; });
+    window.maydanInstall = {
+      // الضيف في المتصفح: يوضع الرابط + مفتاح الجهاز في العنوان، فتحفظه «إضافة للشاشة الرئيسية»
+      // بعد أول دخول: إعادة تحميل مرة وحدة بعنوان الجهاز (تحفظه الأيقونة)
+      reload: function () { try { location.reload(); } catch (e) {} },
+      loginUrl: function (l, k) {
+        try { history.replaceState(null, '', location.pathname + '?l=' + encodeURIComponent(l) + '&k=' + encodeURIComponent(k) + location.hash); } catch (e) {}
+      },
+      guestUrl: function (g, k) {
+        try { history.replaceState(null, '', location.pathname + '?g=' + encodeURIComponent(g) + '&k=' + encodeURIComponent(k) + location.hash); } catch (e) {}
+      },
+      // standalone | prompt | ios | ios-other | inapp | other
+      mode: function () {
+        var ua = navigator.userAgent || '';
+        if (window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches) return 'standalone';
+        if (/FBAN|FBAV|Instagram|Line\/|Snapchat|WhatsApp|wv\)/i.test(ua)) return 'inapp';
+        if (window.maydanInstallEvt) return 'prompt';
+        if (/iphone|ipad|ipod/i.test(ua)) return /CriOS|FxiOS|EdgiOS/i.test(ua) ? 'ios-other' : 'ios';
+        return 'other';
+      },
+      prompt: function () {
+        var e = window.maydanInstallEvt;
+        if (!e) return Promise.resolve(false);
+        e.prompt();
+        return e.userChoice.then(function (c) { window.maydanInstallEvt = null; return c && c.outcome === 'accepted'; });
+      }
+    };
+  </script>
+  <script>
+    // تصدير PDF: يفتح نسخة للطباعة في نافذة جديدة (منها «حفظ كـ PDF»)
+    window.maydanPrint = function (html) {
+      var w = window.open('', '_blank');
+      if (!w) {
+        var f = document.createElement('iframe');
+        f.style.cssText = 'position:fixed;width:0;height:0;border:0;right:0;bottom:0';
+        document.body.appendChild(f);
+        f.contentDocument.open(); f.contentDocument.write(html); f.contentDocument.close();
+        setTimeout(function () { f.contentWindow.focus(); f.contentWindow.print(); setTimeout(function(){ f.remove(); }, 60000); }, 700);
+        return true;
+      }
+      w.document.open(); w.document.write(html); w.document.close();
+      setTimeout(function () { try { w.focus(); w.print(); } catch (e) {} }, 700);
+      return true;
+    };
+  </script>
+</head>
+<body style="margin:0">
+  <style>
+    @font-face { font-family: 'ReadexSplash'; font-weight: 700; font-display: swap; src: url('assets/assets/fonts/ReadexPro-Bold.ttf') format('truetype'); }
+    #splash { position: fixed; inset: 0; z-index: 9; background: var(--splash, #FFFFFF); --w: min(34vw, 150px); }
+    /* نفس أيقونة التطبيق في الشاشة الرئيسية: مربع بزوايا دائرية */
+    #splash img { position: absolute; left: 50%; top: 50%; width: var(--w); height: var(--w); border-radius: 22.5%; transform: translate(-50%, -60%); box-shadow: 0 14px 34px rgba(76, 29, 149, .22); }
+    #splash div { position: absolute; left: 0; right: 0; top: calc(50% + var(--w) * .4 + 22px); text-align: center; color: var(--splash-fg, #2A2438); font: 700 26px/1.2 'ReadexSplash', system-ui, sans-serif; }
+  </style>
+  <div id="splash">
+    <img src="icons/Icon-512.png?v=midan2" alt="">
+    <div>ميدان</div>
+  </div>
+  </div>
+  </div>
+  <!--
+    You can customize the "flutter_bootstrap.js?v=20261203024447" script.
+    This is useful to provide a custom configuration to the Flutter loader
+    or to give the user feedback during the initialization process.
+
+    For more details:
+    * https://docs.flutter.dev/platform-integration/web/initialization
+  -->
+  <script>
+  // جسر الإشعارات بين التطبيق والمتصفح
+  (function () {
+    var reg = null;
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('push_sw.js').then(function (r) { reg = r; }).catch(function () {});
+      navigator.serviceWorker.addEventListener('message', function (ev) {
+        if (ev.data && ev.data.type === 'open-chat' && ev.data.conv) { window.maydanOpenChat = ev.data.conv; }
+        if (ev.data && ev.data.type === 'new-message') { window.maydanDirty = true; }
+      });
+    }
+    var m = /#chat-([0-9a-f-]{36})/.exec(location.hash || '');
+    if (m) { window.maydanOpenChat = m[1]; history.replaceState(null, '', location.pathname); }
+    function b64ToBytes(s) {
+      var pad = '='.repeat((4 - s.length % 4) % 4);
+      var raw = atob((s + pad).replace(/-/g, '+').replace(/_/g, '/'));
+      var out = new Uint8Array(raw.length);
+      for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+      return out;
+    }
+    window.maydanPush = {
+      // unsupported | needs-install | default | granted | denied
+      status: function () {
+        if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+          var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+          var standalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+          return (ios && !standalone) ? 'needs-install' : 'unsupported';
+        }
+        return Notification.permission;
+      },
+      subscribe: function (vapidKey) {
+        return Notification.requestPermission().then(function (perm) {
+          if (perm !== 'granted') throw new Error('denied');
+          return navigator.serviceWorker.ready;
+        }).then(function (r) {
+          return r.pushManager.getSubscription().then(function (old) {
+            return old || r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(vapidKey) });
+          });
+        }).then(function (sub) { return JSON.stringify(sub.toJSON()); });
+      },
+      unsubscribe: function () {
+        if (!('serviceWorker' in navigator)) return Promise.resolve('');
+        return navigator.serviceWorker.ready.then(function (r) { return r.pushManager.getSubscription(); })
+          .then(function (sub) {
+            if (!sub) return '';
+            var ep = sub.endpoint;
+            return sub.unsubscribe().then(function () { return ep; }, function () { return ep; });
+          }).catch(function () { return ''; });
+      },
+      setBadge: function (n) {
+        try {
+          if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({ type: 'badge', n: n });
+          else if (reg && reg.active) reg.active.postMessage({ type: 'badge', n: n });
+          if (n > 0 && navigator.setAppBadge) navigator.setAppBadge(n);
+          else if (navigator.clearAppBadge) navigator.clearAppBadge();
+        } catch (e) {}
+      },
+      takeDirty: function () { var d = !!window.maydanDirty; window.maydanDirty = false; return d; },
+      takeOpenChat: function () { var c = window.maydanOpenChat || ''; window.maydanOpenChat = null; return c; }
+    };
+  })();
+  </script>
+  <script>
+  // ألوان شريط الحالة (أعلى) وخلفية الصفحة (أسفل) من المظهر الحالي للتطبيق
+  window.maydanChrome = function (top, bottom, dark) {
+    var m = document.querySelector('meta[name=theme-color]');
+    if (m) m.setAttribute('content', top);
+    // النصف الأعلى بلون الأعلى (خلف الساعة) والأسفل بلون الشريط السفلي
+    var bg = 'linear-gradient(to bottom, ' + top + ' 0, ' + top + ' 50%, ' + bottom + ' 50%, ' + bottom + ' 100%) fixed';
+    document.documentElement.style.background = bg;
+    document.body.style.background = 'transparent';
+    document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+    try { localStorage.setItem('maydan.chrome', JSON.stringify({ top: top, bottom: bottom, dark: dark })); } catch (e) {}
+  };
+  // ---------- الصور والفيديو ----------
+  // يفتح الكاميرا مباشرة (capture) أو معرض الصور (multiple)، ويرجع الملفات كبايتات
+  window.maydanPickMedia = function (accept, multiple, capture) {
+    return new Promise(function (resolve) {
+      var input = document.createElement('input');
+      input.type = 'file';
+      input.accept = accept;
+      input.multiple = !!multiple;
+      if (capture) input.setAttribute('capture', capture);
+      input.style.display = 'none';
+      input.addEventListener('change', async function () {
+        var out = [];
+        var files = Array.from(input.files || []);
+        for (var i = 0; i < files.length; i++) {
+          var f = files[i];
+          out.push({ name: f.name || ('media' + i), type: f.type || '', bytes: new Uint8Array(await f.arrayBuffer()) });
+        }
+        input.remove();
+        resolve(out);
+      });
+      input.addEventListener('cancel', function () { input.remove(); resolve([]); });
+      document.body.appendChild(input);
+      input.click();
+    });
+  };
+  // يصغّر الصورة بمحرّك المتصفح (أسرع بكثير، ويفهم HEIC في الآيفون)، ويضيف ختم الموقع لو طُلب
+  window.maydanImage = async function (bytes, type, maxSide, quality, stamp) {
+    try {
+      var blob = new Blob([bytes], { type: type || 'image/jpeg' });
+      var src;
+      try {
+        src = await createImageBitmap(blob, { imageOrientation: 'from-image' });
+      } catch (e) {
+        src = new Image();
+        src.src = URL.createObjectURL(blob);
+        await src.decode();
+      }
+      var w = src.width, h = src.height, k = Math.min(1, maxSide / Math.max(w, h));
+      var cw = Math.round(w * k), ch = Math.round(h * k);
+      var c = document.createElement('canvas');
+      c.width = cw; c.height = ch;
+      var g = c.getContext('2d');
+      g.imageSmoothingQuality = 'high';
+      g.drawImage(src, 0, 0, cw, ch);
+      if (stamp && stamp.length) {
+        var fs = Math.max(15, Math.round(Math.min(cw, ch) * 0.034));
+        var pad = Math.round(fs * 0.9), lh = Math.round(fs * 1.4);
+        var band = pad * 2 + lh * stamp.length;
+        var grad = g.createLinearGradient(0, ch - band * 1.7, 0, ch);
+        grad.addColorStop(0, 'rgba(0,0,0,0)');
+        grad.addColorStop(1, 'rgba(0,0,0,0.62)');
+        g.fillStyle = grad;
+        g.fillRect(0, ch - band * 1.7, cw, band * 1.7);
+        g.direction = 'rtl';
+        g.textAlign = 'right';
+        g.textBaseline = 'bottom';
+        g.shadowColor = 'rgba(0,0,0,0.45)';
+        g.shadowBlur = Math.round(fs * 0.3);
+        for (var i = 0; i < stamp.length; i++) {
+          g.fillStyle = i === 0 ? '#FFFFFF' : 'rgba(255,255,255,0.88)';
+          g.font = (i === 0 ? '700 ' : '500 ') + (i === 0 ? fs : Math.round(fs * 0.86)) + 'px -apple-system, system-ui, "Segoe UI", Tahoma, sans-serif';
+          g.fillText(stamp[i], cw - pad, ch - pad - lh * (stamp.length - 1 - i));
+        }
+      }
+      var out = await new Promise(function (r) { c.toBlob(r, 'image/jpeg', quality); });
+      if (!out) return null;
+      return new Uint8Array(await out.arrayBuffer());
+    } catch (e) {
+      return null;
+    }
+  };
+  // بعد تغيير لوحة الألوان: الآيفون يقرأ لون شريط الحالة عند الفتح فقط
+  window.maydanReload = function () { location.reload(); };
+  window.addEventListener('flutter-first-frame', function () {
+    var e = document.getElementById('splash'); if (e) e.remove();
+  });
+  </script>
+  <script src="flutter_bootstrap.js?v=20261203024447" async></script>
+</body>
+</html>
