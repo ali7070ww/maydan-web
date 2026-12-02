@@ -219,8 +219,10 @@
   window.maydanChrome = function (top, bottom, dark) {
     var m = document.querySelector('meta[name=theme-color]');
     if (m) m.setAttribute('content', top);
-    document.documentElement.style.background = bottom;
-    document.body.style.background = bottom;
+    // النصف الأعلى بلون الأعلى (خلف الساعة) والأسفل بلون الشريط السفلي
+    var bg = 'linear-gradient(to bottom, ' + top + ' 0, ' + top + ' 50%, ' + bottom + ' 50%, ' + bottom + ' 100%) fixed';
+    document.documentElement.style.background = bg;
+    document.body.style.background = 'transparent';
     document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
   };
   window.addEventListener('flutter-first-frame', function () {
