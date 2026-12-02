@@ -34,10 +34,9 @@
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="preload" href="assets/assets/fonts/ReadexPro-Bold.ttf" as="font" type="font/ttf" crossorigin>
-  <meta name="theme-color" content="#4C1D95">
+  <meta name="theme-color" content="#A23FEE">
   <meta name="apple-mobile-web-app-title" content="ميدان">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=midan2">
 
@@ -216,19 +215,15 @@
   })();
   </script>
   <script>
-  // شريط الحالة شفاف: التطبيق يقرأ ارتفاع المنطقة تحت الساعة ليلوّنها
-  window.maydanSafeTop = function () {
-    var d = document.getElementById('safe-probe');
-    if (!d) { d = document.createElement('div'); d.id = 'safe-probe'; d.style.cssText = 'position:fixed;top:0;height:0;visibility:hidden;padding-top:env(safe-area-inset-top)'; document.body.appendChild(d); }
-    return parseFloat(getComputedStyle(d).paddingTop) || 0;
+  // ألوان شريط الحالة (أعلى) وخلفية الصفحة (أسفل) من المظهر الحالي للتطبيق
+  window.maydanChrome = function (top, bottom, dark) {
+    var m = document.querySelector('meta[name=theme-color]');
+    if (m) m.setAttribute('content', top);
+    document.documentElement.style.background = bottom;
+    document.body.style.background = bottom;
+    document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
   };
-  function maydanCover() {
-    document.querySelectorAll('meta[name=viewport]').forEach(function (m) {
-      if (m.content.indexOf('viewport-fit') < 0) m.content += ', viewport-fit=cover';
-    });
-  }
   window.addEventListener('flutter-first-frame', function () {
-    maydanCover();
     var e = document.getElementById('splash'); if (e) e.remove();
   });
   </script>
