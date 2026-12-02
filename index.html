@@ -36,7 +36,19 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="preload" href="assets/assets/fonts/ReadexPro-Bold.ttf" as="font" type="font/ttf" crossorigin>
-  <meta name="theme-color" content="#A23FEE">
+  <meta name="theme-color" content="#F6F5FB">
+  <script>
+  // قبل أي رسم: ألوان آخر مظهر اختاره المستخدم لشريط الحالة وخلفية الصفحة
+  (function () {
+    try {
+      var c = JSON.parse(localStorage.getItem('maydan.chrome') || 'null');
+      if (!c) return;
+      document.querySelector('meta[name=theme-color]').setAttribute('content', c.top);
+      document.documentElement.style.background = c.top;
+      document.documentElement.style.colorScheme = c.dark ? 'dark' : 'light';
+    } catch (e) {}
+  })();
+  </script>
   <meta name="apple-mobile-web-app-title" content="ميدان">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=midan2">
 
@@ -131,7 +143,7 @@
     };
   </script>
 </head>
-<body style="margin:0;background:#4C1D95">
+<body style="margin:0">
   <style>
     @font-face { font-family: 'ReadexSplash'; font-weight: 700; font-display: swap; src: url('assets/assets/fonts/ReadexPro-Bold.ttf') format('truetype'); }
     #splash { position: fixed; inset: 0; z-index: 9; background: linear-gradient(135deg, #D946EF 0%, #7C3AED 45%, #4C1D95 100%); --w: min(42vw, 210px); }
@@ -224,6 +236,7 @@
     document.documentElement.style.background = bg;
     document.body.style.background = 'transparent';
     document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+    try { localStorage.setItem('maydan.chrome', JSON.stringify({ top: top, bottom: bottom, dark: dark })); } catch (e) {}
   };
   window.addEventListener('flutter-first-frame', function () {
     var e = document.getElementById('splash'); if (e) e.remove();
