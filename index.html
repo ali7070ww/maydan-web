@@ -30,28 +30,29 @@
     screen, and it is up to the app to keep its own content out of the way,
     which is what `SafeArea` is for.
   -->
-  <!-- التطبيق يرسم تحت شريط الحالة ويلوّنه بنفسه بلون اللوحة (يتغير فوراً) -->
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <!-- شريط الحالة فاتح بلون الصفحة ونص الساعة غامق (الرأس فاتح) -->
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="preload" href="assets/assets/fonts/ReadexPro-Bold.ttf" as="font" type="font/ttf" crossorigin>
   <meta name="theme-color" content="#FFFFFF">
   <script>
   // قبل أي رسم: ألوان آخر مظهر اختاره المستخدم لشريط الحالة وخلفية الصفحة
   (function () {
     try {
-      // الآيفون يثبّت لون شريط الحالة عند الفتح، فنستخدم الغامق المحفوظ من آخر مظهر
-      // (أو بنفسجي ميدان الغامق)، وشاشة البداية بنفس اللون فما يطلع شريط مختلف فوقها
+      // الآيفون يثبّت لون شريط الحالة عند الفتح: نستخدم لون الصفحة المحفوظ من آخر مظهر،
+      // وشاشة البداية بنفس اللون فما يطلع شريط مختلف فوقها
       var c = JSON.parse(localStorage.getItem('maydan.chrome') || 'null');
-      var top = c && c.top ? c.top : '#381A6B';
+      var top = c && c.top ? c.top : '#FFFFFF';
       var h = top.replace('#', ''), n = parseInt(h.length === 3 ? h.replace(/./g, '$&$&') : h, 16);
-      // لون فاتح محفوظ من نسخة قديمة؟ نرجع للغامق الافتراضي
-      if (((n >> 16) & 255) * .299 + ((n >> 8) & 255) * .587 + (n & 255) * .114 > 140) top = '#381A6B';
+      // لون غامق محفوظ من النسخة السابقة (الرأس الغامق) والمظهر فاتح؟ نرجع للأبيض
+      var dark = ((n >> 16) & 255) * .299 + ((n >> 8) & 255) * .587 + (n & 255) * .114 < 110;
+      if (dark && !(c && c.dark)) { top = '#FFFFFF'; dark = false; }
       document.querySelector('meta[name=theme-color]').setAttribute('content', top);
       document.documentElement.style.background = top;
       document.documentElement.style.setProperty('--splash', top);
+      document.documentElement.style.setProperty('--splash-fg', dark ? '#FFFFFF' : '#2A2438');
       if (c) document.documentElement.style.colorScheme = c.dark ? 'dark' : 'light';
     } catch (e) {}
   })();
@@ -154,10 +155,10 @@
 <body style="margin:0">
   <style>
     @font-face { font-family: 'ReadexSplash'; font-weight: 700; font-display: swap; src: url('assets/assets/fonts/ReadexPro-Bold.ttf') format('truetype'); }
-    #splash { position: fixed; inset: 0; z-index: 9; background: var(--splash, #381A6B); background: linear-gradient(180deg, var(--splash, #381A6B) 0%, color-mix(in srgb, var(--splash, #381A6B) 72%, #000) 100%); --w: min(34vw, 150px); }
+    #splash { position: fixed; inset: 0; z-index: 9; background: var(--splash, #FFFFFF); --w: min(34vw, 150px); }
     /* نفس أيقونة التطبيق في الشاشة الرئيسية: مربع بزوايا دائرية */
-    #splash img { position: absolute; left: 50%; top: 50%; width: var(--w); height: var(--w); border-radius: 22.5%; transform: translate(-50%, -60%); box-shadow: 0 18px 44px rgba(0, 0, 0, .35); }
-    #splash div { position: absolute; left: 0; right: 0; top: calc(50% + var(--w) * .4 + 22px); text-align: center; color: #FFFFFF; font: 700 26px/1.2 'ReadexSplash', system-ui, sans-serif; }
+    #splash img { position: absolute; left: 50%; top: 50%; width: var(--w); height: var(--w); border-radius: 22.5%; transform: translate(-50%, -60%); box-shadow: 0 14px 34px rgba(76, 29, 149, .22); }
+    #splash div { position: absolute; left: 0; right: 0; top: calc(50% + var(--w) * .4 + 22px); text-align: center; color: var(--splash-fg, #2A2438); font: 700 26px/1.2 'ReadexSplash', system-ui, sans-serif; }
   </style>
   <div id="splash">
     <img src="icons/Icon-512.png?v=midan2" alt="">
@@ -166,7 +167,7 @@
   </div>
   </div>
   <!--
-    You can customize the "flutter_bootstrap.js?v=20261203005743" script.
+    You can customize the "flutter_bootstrap.js?v=20261203012133" script.
     This is useful to provide a custom configuration to the Flutter loader
     or to give the user feedback during the initialization process.
 
@@ -251,6 +252,6 @@
     var e = document.getElementById('splash'); if (e) e.remove();
   });
   </script>
-  <script src="flutter_bootstrap.js?v=20261203005743" async></script>
+  <script src="flutter_bootstrap.js?v=20261203012133" async></script>
 </body>
 </html>
