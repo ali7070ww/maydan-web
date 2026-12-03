@@ -167,7 +167,7 @@
   </div>
   </div>
   <!--
-    You can customize the "flutter_bootstrap.js?v=20261203070855" script.
+    You can customize the "flutter_bootstrap.js?v=20261203072114" script.
     This is useful to provide a custom configuration to the Flutter loader
     or to give the user feedback during the initialization process.
 
@@ -345,6 +345,52 @@
       return null;
     }
   };
+  // معلومات الفيديو: لقطة غلاف صغيرة + المدة + الأبعاد (من ملف أو رابط)
+  window.maydanVideoInfo = async function (src, type, maxSide) {
+    var url = null, v = document.createElement('video');
+    try {
+      if (typeof src === 'string') {
+        v.crossOrigin = 'anonymous';
+        v.src = src;
+      } else {
+        url = URL.createObjectURL(new Blob([src], { type: type || 'video/mp4' }));
+        v.src = url;
+      }
+      v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto';
+      var wait = function (ev, ms) {
+        return new Promise(function (ok, no) {
+          var t = setTimeout(function () { no('timeout'); }, ms);
+          v.addEventListener(ev, function () { clearTimeout(t); ok(); }, { once: true });
+          v.addEventListener('error', function () { clearTimeout(t); no('error'); }, { once: true });
+        });
+      };
+      await wait('loadedmetadata', 8000);
+      var dur = isFinite(v.duration) ? v.duration : 0;
+      try {
+        v.currentTime = Math.min(0.2, dur / 2 || 0.1);
+        await wait('seeked', 3000);
+      } catch (e) {
+        try { await v.play(); await new Promise(function (r) { setTimeout(r, 250); }); v.pause(); } catch (e2) {}
+      }
+      var w = v.videoWidth, h = v.videoHeight, poster = null;
+      if (w && h) {
+        var k = Math.min(1, maxSide / Math.max(w, h));
+        var c = document.createElement('canvas');
+        c.width = Math.round(w * k); c.height = Math.round(h * k);
+        c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+        try {
+          var b = await new Promise(function (r) { c.toBlob(r, 'image/jpeg', 0.6); });
+          if (b) poster = new Uint8Array(await b.arrayBuffer());
+        } catch (e) {}
+      }
+      return { dur: dur, w: w || 0, h: h || 0, poster: poster };
+    } catch (e) {
+      return null;
+    } finally {
+      v.removeAttribute('src'); try { v.load(); } catch (e) {}
+      if (url) URL.revokeObjectURL(url);
+    }
+  };
   // بكسلات ← JPEG بمحرّك المتصفح (أسرع بكثير من الترميز داخل التطبيق)
   window.maydanEncode = async function (rgba, w, h, quality) {
     try {
@@ -366,6 +412,6 @@
     var e = document.getElementById('splash'); if (e) e.remove();
   });
   </script>
-  <script src="flutter_bootstrap.js?v=20261203070855" async></script>
+  <script src="flutter_bootstrap.js?v=20261203072114" async></script>
 </body>
 </html>
