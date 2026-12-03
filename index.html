@@ -79,6 +79,8 @@
         var g = q.get('g'), l = q.get('l'), k = q.get('k');
         if (ok(g)) { set('guestToken', g); set('guestKey', ok(k) ? k : ''); }
         if (ok(l)) { set('loginToken', l); set('loginKey', ok(k) ? k : ''); }
+        var a = q.get('a');
+        if (ok(a)) set('accessToken', a);
         // نسخة احتياطية في كوكي (الآيفون ينسخ الكوكيز للأيقونة عند إضافتها)
         var dir = location.pathname.replace(/[^/]*$/, '');
         var cookie = function (n) {
@@ -167,7 +169,7 @@
   </div>
   </div>
   <!--
-    You can customize the "flutter_bootstrap.js?v=20261203105305" script.
+    You can customize the "flutter_bootstrap.js?v=20261203141016" script.
     This is useful to provide a custom configuration to the Flutter loader
     or to give the user feedback during the initialization process.
 
@@ -465,6 +467,6 @@
     var e = document.getElementById('splash'); if (e) e.remove();
   });
   </script>
-  <script src="flutter_bootstrap.js?v=20261203105305" async></script>
+  <script src="flutter_bootstrap.js?v=20261203141016" async></script>
 </body>
 </html>
