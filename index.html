@@ -167,7 +167,7 @@
   </div>
   </div>
   <!--
-    You can customize the "flutter_bootstrap.js?v=20261203025453" script.
+    You can customize the "flutter_bootstrap.js?v=20261203033545" script.
     This is useful to provide a custom configuration to the Flutter loader
     or to give the user feedback during the initialization process.
 
@@ -319,12 +319,53 @@
       return null;
     }
   };
+  // فك الصورة إلى بكسلات (يفهم HEIC واتجاه الصورة) لأدوات التعديل
+  window.maydanDecode = async function (bytes, type, maxSide) {
+    try {
+      var blob = new Blob([bytes], { type: type || 'image/jpeg' });
+      var src;
+      try {
+        src = await createImageBitmap(blob, { imageOrientation: 'from-image' });
+      } catch (e) {
+        src = new Image();
+        src.src = URL.createObjectURL(blob);
+        await src.decode();
+      }
+      var w = src.width, h = src.height, k = Math.min(1, maxSide / Math.max(w, h));
+      var cw = Math.max(1, Math.round(w * k)), ch = Math.max(1, Math.round(h * k));
+      var c = document.createElement('canvas');
+      c.width = cw; c.height = ch;
+      var g = c.getContext('2d', { willReadFrequently: true });
+      g.imageSmoothingQuality = 'high';
+      g.drawImage(src, 0, 0, cw, ch);
+      var d = g.getImageData(0, 0, cw, ch).data;
+      c.width = 1; c.height = 1;
+      return { w: cw, h: ch, data: new Uint8Array(d.buffer) };
+    } catch (e) {
+      return null;
+    }
+  };
+  // بكسلات ← JPEG بمحرّك المتصفح (أسرع بكثير من الترميز داخل التطبيق)
+  window.maydanEncode = async function (rgba, w, h, quality) {
+    try {
+      var c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      var g = c.getContext('2d');
+      g.putImageData(new ImageData(new Uint8ClampedArray(rgba.buffer, rgba.byteOffset, rgba.length), w, h), 0, 0);
+      var out = await new Promise(function (r) { c.toBlob(r, 'image/jpeg', quality); });
+      c.width = 1; c.height = 1;
+      if (!out) return null;
+      return new Uint8Array(await out.arrayBuffer());
+    } catch (e) {
+      return null;
+    }
+  };
   // بعد تغيير لوحة الألوان: الآيفون يقرأ لون شريط الحالة عند الفتح فقط
   window.maydanReload = function () { location.reload(); };
   window.addEventListener('flutter-first-frame', function () {
     var e = document.getElementById('splash'); if (e) e.remove();
   });
   </script>
-  <script src="flutter_bootstrap.js?v=20261203025453" async></script>
+  <script src="flutter_bootstrap.js?v=20261203033545" async></script>
 </body>
 </html>
