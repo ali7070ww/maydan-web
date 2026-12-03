@@ -46,9 +46,9 @@
       var c = JSON.parse(localStorage.getItem('maydan.chrome') || 'null');
       var top = c && c.top ? c.top : '#FFFFFF';
       var h = top.replace('#', ''), n = parseInt(h.length === 3 ? h.replace(/./g, '$&$&') : h, 16);
-      // لون غامق محفوظ من النسخة السابقة (الرأس الغامق) والمظهر فاتح؟ نرجع للأبيض
+      // لون غامق محفوظ من نسخة قديمة جداً والمظهر فاتح؟ نرجع للأبيض. الرأس الملوّن الجديد يُحفظ بعلامة head فيبقى
       var dark = ((n >> 16) & 255) * .299 + ((n >> 8) & 255) * .587 + (n & 255) * .114 < 110;
-      if (dark && !(c && c.dark)) { top = '#FFFFFF'; dark = false; }
+      if (dark && !(c && (c.dark || c.head))) { top = '#FFFFFF'; dark = false; }
       document.querySelector('meta[name=theme-color]').setAttribute('content', top);
       document.documentElement.style.background = top;
       document.documentElement.style.setProperty('--splash', top);
@@ -205,7 +205,7 @@
   </div>
   </div>
   <!--
-    You can customize the "flutter_bootstrap.js?v=20261203215225" script.
+    You can customize the "flutter_bootstrap.js?v=20261203221653" script.
     This is useful to provide a custom configuration to the Flutter loader
     or to give the user feedback during the initialization process.
 
@@ -284,7 +284,7 @@
     document.documentElement.style.background = bg;
     document.body.style.background = 'transparent';
     document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
-    try { localStorage.setItem('maydan.chrome', JSON.stringify({ top: top, bottom: bottom, dark: dark })); } catch (e) {}
+    try { localStorage.setItem('maydan.chrome', JSON.stringify({ top: top, bottom: bottom, dark: dark, head: true })); } catch (e) {}
   };
   // ---------- الصور والفيديو ----------
   // يفتح الكاميرا مباشرة (capture) أو معرض الصور (multiple)، ويرجع الملفات كبايتات
@@ -514,6 +514,6 @@
     var e = document.getElementById('splash'); if (e) e.remove();
   });
   </script>
-  <script src="flutter_bootstrap.js?v=20261203215225" async></script>
+  <script src="flutter_bootstrap.js?v=20261203221653" async></script>
 </body>
 </html>
