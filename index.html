@@ -167,7 +167,7 @@
   </div>
   </div>
   <!--
-    You can customize the "flutter_bootstrap.js?v=20261203114323" script.
+    You can customize the "flutter_bootstrap.js?v=20261203115529" script.
     This is useful to provide a custom configuration to the Flutter loader
     or to give the user feedback during the initialization process.
 
@@ -391,6 +391,17 @@
       if (url) URL.revokeObjectURL(url);
     }
   };
+  // موقع الجوال الحالي (يطلب الإذن)
+  window.maydanLocate = function () {
+    return new Promise(function (ok) {
+      if (!navigator.geolocation) return ok({ error: 'unsupported' });
+      navigator.geolocation.getCurrentPosition(
+        function (p) { ok({ lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy }); },
+        function (e) { ok({ error: e.code === 1 ? 'denied' : 'failed' }); },
+        { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }
+      );
+    });
+  };
   // بكسلات ← JPEG بمحرّك المتصفح (أسرع بكثير من الترميز داخل التطبيق)
   window.maydanEncode = async function (rgba, w, h, quality) {
     try {
@@ -412,6 +423,6 @@
     var e = document.getElementById('splash'); if (e) e.remove();
   });
   </script>
-  <script src="flutter_bootstrap.js?v=20261203114323" async></script>
+  <script src="flutter_bootstrap.js?v=20261203115529" async></script>
 </body>
 </html>
