@@ -167,7 +167,7 @@
   </div>
   </div>
   <!--
-    You can customize the "flutter_bootstrap.js?v=20261203115529" script.
+    You can customize the "flutter_bootstrap.js?v=20261203124059" script.
     This is useful to provide a custom configuration to the Flutter loader
     or to give the user feedback during the initialization process.
 
@@ -402,6 +402,47 @@
       );
     });
   };
+  // مخزن على الجهاز (IndexedDB): صندوق الصادر ونسخة من الرسائل للقراءة بدون نت
+  window.maydanKv = (function () {
+    var dbp = null;
+    function db() {
+      if (!dbp) dbp = new Promise(function (ok, no) {
+        var r = indexedDB.open('maydan', 1);
+        r.onupgradeneeded = function () { r.result.createObjectStore('kv'); };
+        r.onsuccess = function () { ok(r.result); };
+        r.onerror = function () { dbp = null; no(r.error); };
+      });
+      return dbp;
+    }
+    function tx(mode, f) {
+      return db().then(function (d) {
+        return new Promise(function (ok, no) {
+          var t = d.transaction('kv', mode), s = t.objectStore('kv'), out;
+          var q = f(s);
+          if (q) q.onsuccess = function () { out = q.result; };
+          t.oncomplete = function () { ok(out === undefined ? null : out); };
+          t.onerror = function () { no(t.error); };
+          t.onabort = function () { no(t.error); };
+        });
+      });
+    }
+    return {
+      get: function (k) { return tx('readonly', function (s) { return s.get(k); }).catch(function () { return null; }); },
+      set: function (k, v) { return tx('readwrite', function (s) { s.put(v, k); }).then(function () { return true; }).catch(function () { return false; }); },
+      del: function (k) { return tx('readwrite', function (s) { s.delete(k); }).then(function () { return true; }).catch(function () { return false; }); },
+      keys: function (prefix) {
+        return tx('readonly', function (s) { return s.getAllKeys(IDBKeyRange.bound(prefix, prefix + '\uffff')); })
+          .then(function (r) { return r || []; }).catch(function () { return []; });
+      }
+    };
+  })();
+  // حالة الاتصال
+  window.maydanOnline = function () { return navigator.onLine !== false; };
+  window.maydanOnNet = function (cb) {
+    window.addEventListener('online', function () { cb(true); });
+    window.addEventListener('offline', function () { cb(false); });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) cb(navigator.onLine !== false); });
+  };
   // بكسلات ← JPEG بمحرّك المتصفح (أسرع بكثير من الترميز داخل التطبيق)
   window.maydanEncode = async function (rgba, w, h, quality) {
     try {
@@ -423,6 +464,6 @@
     var e = document.getElementById('splash'); if (e) e.remove();
   });
   </script>
-  <script src="flutter_bootstrap.js?v=20261203115529" async></script>
+  <script src="flutter_bootstrap.js?v=20261203124059" async></script>
 </body>
 </html>
