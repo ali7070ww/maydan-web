@@ -205,7 +205,7 @@
   </div>
   </div>
   <!--
-    You can customize the "flutter_bootstrap.js?v=20261203205150" script.
+    You can customize the "flutter_bootstrap.js?v=20261203210133" script.
     This is useful to provide a custom configuration to the Flutter loader
     or to give the user feedback during the initialization process.
 
@@ -441,6 +441,17 @@
       );
     });
   };
+  // جهات اتصال الجوال (أندرويد Chrome فقط؛ الآيفون ما يدعمها في المتصفح)
+  window.maydanCanPickContact = function () { return 'contacts' in navigator && 'ContactsManager' in window; };
+  window.maydanPickContact = function () {
+    return new Promise(function (ok) {
+      if (!window.maydanCanPickContact()) return ok({ error: 'unsupported' });
+      navigator.contacts.select(['name', 'tel'], { multiple: false }).then(function (r) {
+        if (!r || !r.length) return ok({ error: 'cancel' });
+        ok({ name: ((r[0].name || [])[0] || ''), tel: ((r[0].tel || [])[0] || '') });
+      }).catch(function () { ok({ error: 'failed' }); });
+    });
+  };
   // مخزن على الجهاز (IndexedDB): صندوق الصادر ونسخة من الرسائل للقراءة بدون نت
   window.maydanKv = (function () {
     var dbp = null;
@@ -503,6 +514,6 @@
     var e = document.getElementById('splash'); if (e) e.remove();
   });
   </script>
-  <script src="flutter_bootstrap.js?v=20261203205150" async></script>
+  <script src="flutter_bootstrap.js?v=20261203210133" async></script>
 </body>
 </html>
