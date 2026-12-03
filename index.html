@@ -167,7 +167,7 @@
   </div>
   </div>
   <!--
-    You can customize the "flutter_bootstrap.js?v=20261203124059" script.
+    You can customize the "flutter_bootstrap.js?v=20261203125225" script.
     This is useful to provide a custom configuration to the Flutter loader
     or to give the user feedback during the initialization process.
 
@@ -367,7 +367,8 @@
       await wait('loadedmetadata', 8000);
       var dur = isFinite(v.duration) ? v.duration : 0;
       try {
-        v.currentTime = Math.min(0.2, dur / 2 || 0.1);
+        // ثانية من البداية (أو ربع المقطع لو أقصر): أول إطار غالباً أسود
+        v.currentTime = dur > 0 ? Math.min(1, dur / 4) : 0.1;
         await wait('seeked', 3000);
       } catch (e) {
         try { await v.play(); await new Promise(function (r) { setTimeout(r, 250); }); v.pause(); } catch (e2) {}
@@ -464,6 +465,6 @@
     var e = document.getElementById('splash'); if (e) e.remove();
   });
   </script>
-  <script src="flutter_bootstrap.js?v=20261203124059" async></script>
+  <script src="flutter_bootstrap.js?v=20261203125225" async></script>
 </body>
 </html>
