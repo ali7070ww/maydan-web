@@ -220,7 +220,7 @@
   </div>
   </div>
   <!--
-    You can customize the "flutter_bootstrap.js?v=20261204121528" script.
+    You can customize the "flutter_bootstrap.js?v=20261204153302" script.
     This is useful to provide a custom configuration to the Flutter loader
     or to give the user feedback during the initialization process.
 
@@ -290,6 +290,41 @@
   })();
   </script>
   <script>
+  // علّة الآيفون (التطبيق المضاف للشاشة): بعد ما تنقفل لوحة المفاتيح تبقى الصفحة أقصر من الشاشة
+  // ويبان شريط فاضي تحت. نخلّي المتصفح يعيد قياس الشاشة بإخفاء الصفحة وإظهارها في نفس اللحظة.
+  (function () {
+    var ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+    var standalone = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+    if (!ios || !standalone) return;
+    var maxH = window.innerHeight, t = null;
+    function typing() {
+      var a = document.activeElement;
+      return a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.isContentEditable);
+    }
+    function full() {
+      var portrait = window.innerHeight >= window.innerWidth;
+      var sh = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+      return (window.maydanSafeTop && window.maydanSafeTop() > 0) ? Math.max(maxH, sh) : maxH;
+    }
+    function heal() {
+      if (typing()) return;
+      if (window.innerHeight >= full() - 4) return;
+      var b = document.body;
+      b.style.display = 'none';
+      void b.offsetHeight;
+      b.style.display = '';
+      maxH = Math.max(maxH, window.innerHeight);
+    }
+    function later(ms) { clearTimeout(t); t = setTimeout(heal, ms); }
+    window.addEventListener('resize', function () {
+      if (!typing()) maxH = Math.max(maxH, window.innerHeight);
+      later(250);
+    });
+    document.addEventListener('focusout', function () { later(160); }, true);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) later(300); });
+    window.addEventListener('pageshow', function () { later(300); });
+    setTimeout(heal, 1500);
+  })();
   // ارتفاع المنطقة تحت الساعة (0 = الأيقونة مضافة بإعداد قديم والصفحة ما تمتد تحت الساعة)
   window.maydanSafeTop = function () {
     try {
@@ -306,7 +341,8 @@
     var m = document.querySelector('meta[name=theme-color]');
     if (m) m.setAttribute('content', top);
     // النصف الأعلى بلون الأعلى (خلف الساعة) والأسفل بلون الشريط السفلي
-    var bg = 'linear-gradient(to bottom, ' + top + ' 0, ' + top + ' 50%, ' + bottom + ' 50%, ' + bottom + ' 100%) fixed';
+    // النصف الأعلى صورة بلون الأعلى، وما تحتها (حتى خارج الصفحة لو الآيفون قصّرها) بلون الشريط السفلي
+    var bg = 'linear-gradient(' + top + ', ' + top + ') top / 100% 50% no-repeat, ' + bottom;
     document.documentElement.style.background = bg;
     document.body.style.background = 'transparent';
     document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
@@ -538,6 +574,6 @@
     var e = document.getElementById('splash'); if (e) e.remove();
   });
   </script>
-  <script src="flutter_bootstrap.js?v=20261204121528" async></script>
+  <script src="flutter_bootstrap.js?v=20261204153302" async></script>
 </body>
 </html>
