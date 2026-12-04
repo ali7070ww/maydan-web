@@ -37,6 +37,65 @@
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <script>
+  // خلل في الآيفون (التطبيق المضاف للشاشة الرئيسية مع viewport-fit=cover): المتصفح يحسب ارتفاع الصفحة
+  // أقصر من الشاشة بمقدار شريط الساعة تقريباً، فيبقى تحت الشريط السفلي فراغ أبيض ما يرسم فيه التطبيق.
+  // إذا لقينا هذا الفرق، نخلي Flutter يقيس الشاشة كاملة ونمد الصفحة لآخرها. بدون الخلل ما يتغير شي.
+  (function () {
+    try {
+      var ios = /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      var standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+      if (!ios || !standalone) return;
+      var de = document.documentElement;
+      var ch = Object.getOwnPropertyDescriptor(Element.prototype, 'clientHeight');
+      var vvh = window.VisualViewport && Object.getOwnPropertyDescriptor(VisualViewport.prototype, 'height');
+      if (!ch || !ch.get) return;
+      function full() {
+        var portrait = matchMedia('(orientation: portrait)').matches;
+        return portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+      }
+      // ارتفاع المنطقة تحت الساعة: 0 يعني الأيقونة مضافة بإعداد قديم والصفحة تبدأ تحت الساعة،
+      // وهناك قِصر الصفحة طبيعي فما نلمسه
+      var top = null;
+      function safeTop() {
+        if (top !== null) return top;
+        var d = document.createElement('div');
+        d.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:env(safe-area-inset-top);visibility:hidden;pointer-events:none';
+        de.appendChild(d);
+        var h = d.getBoundingClientRect().height;
+        d.remove();
+        if (h > 0 || document.readyState !== 'loading') top = h;
+        return h;
+      }
+      // الفرق الناقص (0 إذا الصفحة سليمة أو الفرق مو بحجم هذا الخلل)
+      function gap() {
+        if (!(safeTop() > 0)) return 0;
+        var g = full() - ch.get.call(de);
+        return g >= 16 && g <= 80 ? g : 0;
+      }
+      Object.defineProperty(de, 'clientHeight', {
+        configurable: true,
+        get: function () { return ch.get.call(this) + gap(); }
+      });
+      if (vvh && vvh.get) {
+        // نفس الفرق على ارتفاع الشاشة المرئية، حتى لا يُحسب كأنه كيبورد مفتوح
+        Object.defineProperty(VisualViewport.prototype, 'height', {
+          configurable: true,
+          get: function () { return vvh.get.call(this) + gap(); }
+        });
+      }
+      var st = document.createElement('style');
+      document.head.appendChild(st);
+      function apply() {
+        var g = gap();
+        // Flutter يثبّت الصفحة بين أعلى الشاشة وأسفلها (المحسوب غلط)، فنعطيها الطول كامل
+        st.textContent = g ? 'body{bottom:auto!important;height:' + full() + 'px!important}' : '';
+      }
+      apply();
+      window.addEventListener('resize', apply);
+    } catch (e) {}
+  })();
+  </script>
   <link rel="preload" href="assets/assets/fonts/ReadexPro-Bold.ttf" as="font" type="font/ttf" crossorigin>
   <meta name="theme-color" content="#FFFFFF">
   <script>
@@ -206,7 +265,7 @@
   </div>
   </div>
   <!--
-    You can customize the "flutter_bootstrap.js?v=20261204111757" script.
+    You can customize the "flutter_bootstrap.js?v=20261204120540" script.
     This is useful to provide a custom configuration to the Flutter loader
     or to give the user feedback during the initialization process.
 
@@ -524,6 +583,6 @@
     var e = document.getElementById('splash'); if (e) e.remove();
   });
   </script>
-  <script src="flutter_bootstrap.js?v=20261204111757" async></script>
+  <script src="flutter_bootstrap.js?v=20261204120540" async></script>
 </body>
 </html>
