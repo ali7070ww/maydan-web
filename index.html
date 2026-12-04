@@ -206,7 +206,7 @@
   </div>
   </div>
   <!--
-    You can customize the "flutter_bootstrap.js?v=20261204104416" script.
+    You can customize the "flutter_bootstrap.js?v=20261204135716" script.
     This is useful to provide a custom configuration to the Flutter loader
     or to give the user feedback during the initialization process.
 
@@ -276,6 +276,17 @@
   })();
   </script>
   <script>
+  // ارتفاع المنطقة تحت الساعة (0 = الأيقونة مضافة بإعداد قديم والصفحة ما تمتد تحت الساعة)
+  window.maydanSafeTop = function () {
+    try {
+      var d = document.createElement('div');
+      d.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:env(safe-area-inset-top);visibility:hidden;pointer-events:none';
+      document.body.appendChild(d);
+      var h = d.getBoundingClientRect().height;
+      d.remove();
+      return h;
+    } catch (e) { return -1; }
+  };
   // ألوان شريط الحالة (أعلى) وخلفية الصفحة (أسفل) من المظهر الحالي للتطبيق
   window.maydanChrome = function (top, bottom, dark) {
     var m = document.querySelector('meta[name=theme-color]');
@@ -513,6 +524,6 @@
     var e = document.getElementById('splash'); if (e) e.remove();
   });
   </script>
-  <script src="flutter_bootstrap.js?v=20261204104416" async></script>
+  <script src="flutter_bootstrap.js?v=20261204135716" async></script>
 </body>
 </html>
