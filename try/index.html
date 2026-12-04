@@ -30,25 +30,26 @@
     screen, and it is up to the app to keep its own content out of the way,
     which is what `SafeArea` is for.
   -->
-  <!-- شريط الحالة فاتح بلون الصفحة ونص الساعة غامق (الرأس فاتح) -->
+  <!-- التطبيق يرسم تحت شريط الحالة ويلوّنه بنفسه بلون رأس المظهر، فيتغير فوراً مع الإعدادات
+       (لون theme-color في الآيفون يثبت عند فتح التطبيق وما يتغير بعدها) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="preload" href="assets/assets/fonts/ReadexPro-Bold.ttf" as="font" type="font/ttf" crossorigin>
   <meta name="theme-color" content="#FFFFFF">
   <script>
   // قبل أي رسم: ألوان آخر مظهر اختاره المستخدم لشريط الحالة وخلفية الصفحة
   (function () {
     try {
-      // الآيفون يثبّت لون شريط الحالة عند الفتح: نستخدم لون الصفحة المحفوظ من آخر مظهر،
-      // وشاشة البداية بنفس اللون فما يطلع شريط مختلف فوقها
+      // شاشة البداية بلون رأس آخر مظهر محفوظ (نص الساعة أبيض فوقها)
       var c = JSON.parse(localStorage.getItem('maydan.chrome') || 'null');
-      var top = c && c.top ? c.top : '#FFFFFF';
+      var top = c && c.top ? c.top : '#7C3AED';
       var h = top.replace('#', ''), n = parseInt(h.length === 3 ? h.replace(/./g, '$&$&') : h, 16);
-      // لون غامق محفوظ من النسخة السابقة (الرأس الغامق) والمظهر فاتح؟ نرجع للأبيض
-      var dark = ((n >> 16) & 255) * .299 + ((n >> 8) & 255) * .587 + (n & 255) * .114 < 110;
-      if (dark && !(c && c.dark)) { top = '#FFFFFF'; dark = false; }
+      // لون فاتح محفوظ من نسخة قديمة (الرأس الفاتح)؟ الساعة بيضاء فما تبان: نرجع لبنفسجي ميدان
+      if (((n >> 16) & 255) * .299 + ((n >> 8) & 255) * .587 + (n & 255) * .114 > 150) top = '#7C3AED';
+      var dark = true;
       document.querySelector('meta[name=theme-color]').setAttribute('content', top);
       document.documentElement.style.background = top;
       document.documentElement.style.setProperty('--splash', top);
@@ -205,7 +206,7 @@
   </div>
   </div>
   <!--
-    You can customize the "flutter_bootstrap.js?v=20261203223033" script.
+    You can customize the "flutter_bootstrap.js?v=20261204134717" script.
     This is useful to provide a custom configuration to the Flutter loader
     or to give the user feedback during the initialization process.
 
@@ -284,7 +285,7 @@
     document.documentElement.style.background = bg;
     document.body.style.background = 'transparent';
     document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
-    try { localStorage.setItem('maydan.chrome', JSON.stringify({ top: top, bottom: bottom, dark: dark })); } catch (e) {}
+    try { localStorage.setItem('maydan.chrome', JSON.stringify({ top: top, bottom: bottom, dark: dark, head: true })); } catch (e) {}
   };
   // ---------- الصور والفيديو ----------
   // يفتح الكاميرا مباشرة (capture) أو معرض الصور (multiple)، ويرجع الملفات كبايتات
@@ -508,12 +509,10 @@
       return null;
     }
   };
-  // بعد تغيير لوحة الألوان: الآيفون يقرأ لون شريط الحالة عند الفتح فقط
-  window.maydanReload = function () { location.reload(); };
   window.addEventListener('flutter-first-frame', function () {
     var e = document.getElementById('splash'); if (e) e.remove();
   });
   </script>
-  <script src="flutter_bootstrap.js?v=20261203223033" async></script>
+  <script src="flutter_bootstrap.js?v=20261204134717" async></script>
 </body>
 </html>
