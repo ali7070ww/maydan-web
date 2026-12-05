@@ -220,7 +220,7 @@
   </div>
   </div>
   <!--
-    You can customize the "flutter_bootstrap.js?v=20261205001718" script.
+    You can customize the "flutter_bootstrap.js?v=20261205095631" script.
     This is useful to provide a custom configuration to the Flutter loader
     or to give the user feedback during the initialization process.
 
@@ -306,13 +306,18 @@
       var sh = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
       return (window.maydanSafeTop && window.maydanSafeTop() > 0) ? Math.max(maxH, sh) : maxH;
     }
+    function flip(el) {
+      if (!el) return;
+      el.style.display = 'none';
+      void el.offsetHeight;
+      el.style.display = '';
+    }
     function heal() {
       if (typing()) return;
       if (window.innerHeight >= full() - 4) return;
-      var b = document.body;
-      b.style.display = 'none';
-      void b.offsetHeight;
-      b.style.display = '';
+      // الآيفون يعيد قياس الشاشة لما يختفي عنصر بطول الشاشة ويرجع: الصفحة نفسها ثم لوحة الرسم
+      flip(document.querySelector('flutter-view') || document.querySelector('flt-glass-pane'));
+      flip(document.body);
       maxH = Math.max(maxH, window.innerHeight);
     }
     function later(ms) { clearTimeout(t); t = setTimeout(heal, ms); }
@@ -321,6 +326,8 @@
       later(250);
     });
     document.addEventListener('focusout', function () { later(160); }, true);
+    // احتياط: أول لمسة بعد ما تنقفل لوحة المفاتيح (لو ما وصل حدث الخروج من الخانة)
+    document.addEventListener('touchend', function () { if (!typing() && window.innerHeight < full() - 4) later(120); }, true);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) later(300); });
     window.addEventListener('pageshow', function () { later(300); });
     setTimeout(heal, 1500);
@@ -574,6 +581,6 @@
     var e = document.getElementById('splash'); if (e) e.remove();
   });
   </script>
-  <script src="flutter_bootstrap.js?v=20261205001718" async></script>
+  <script src="flutter_bootstrap.js?v=20261205095631" async></script>
 </body>
 </html>
