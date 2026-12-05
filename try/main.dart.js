@@ -163212,9 +163212,8 @@ n.dx=!0
 s=this.b
 r=A.ax(s.h(0,"op"))
 n.cy=r==null?n.cy:r
-r=A.ax(s.h(0,"kind"))
-n.d=r==null?n.gAo():r
-r=A.ax(s.h(0,"desc"))
+if(n.a.e==null){r=A.ax(s.h(0,"kind"))
+n.d=r==null?n.gAo():r}r=A.ax(s.h(0,"desc"))
 if((r==null?"":r).length!==0)n.gwJ().sf5(A.aQ(s.h(0,"desc")))
 r=A.ax(s.h(0,"qty"))
 if(r==null)r=""
