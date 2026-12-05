@@ -1,12 +1,12 @@
 // ميدان — عامل الخلفية للإشعارات
 // نسخة البناء: تتغيّر مع كل نشر فتُحذف ملفات النسخة السابقة من ذاكرة الجهاز
-const BUILD = 'demo-20261205163547';
-const SHELL = 'maydan-shell-' + BUILD;
+const BUILD = 'demo-20261205172934';
+const SHELL = 'maydan-demo-shell-' + BUILD;
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil((async () => {
   for (const k of await caches.keys()) {
-    if (k.startsWith('maydan-shell-') && k !== SHELL) await caches.delete(k);
+    if (k.startsWith('maydan-demo-shell-') && k !== SHELL) await caches.delete(k);
   }
   await self.clients.claim();
 })()));
@@ -18,6 +18,9 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // Supabase وغيرها: لا نتدخل
+  // نسخة العرض /try/ لها عاملها ومساحتها: عامل التطبيق الفعلي ما يلمس ملفاتها (والعكس)
+  const inTry = url.pathname.includes('/try/');
+  if (inTry !== self.registration.scope.includes('/try/')) return;
   if (url.pathname.endsWith('push_sw.js')) return;
   const isPage = req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('index.html');
   e.respondWith((async () => {
@@ -41,11 +44,11 @@ self.addEventListener('fetch', (e) => {
 
 // عدّاد الشارة على أيقونة التطبيق (يُحفظ لأن عامل الخلفية قد يتوقف بين الإشعارات)
 async function badgeGet() {
-  try { const r = await (await caches.open('maydan-badge')).match('n'); return r ? parseInt(await r.text(), 10) || 0 : 0; }
+  try { const r = await (await caches.open('maydan-demo-badge')).match('n'); return r ? parseInt(await r.text(), 10) || 0 : 0; }
   catch (_) { return 0; }
 }
 async function badgeSet(n) {
-  try { await (await caches.open('maydan-badge')).put('n', new Response(String(n))); } catch (_) {}
+  try { await (await caches.open('maydan-demo-badge')).put('n', new Response(String(n))); } catch (_) {}
   try {
     if (n > 0 && self.navigator.setAppBadge) await self.navigator.setAppBadge(n);
     else if (self.navigator.clearAppBadge) await self.navigator.clearAppBadge();
