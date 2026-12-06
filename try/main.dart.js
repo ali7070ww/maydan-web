@@ -179766,7 +179766,7 @@ $3(a,b,c){return this.a},
 $S:245}
 A.y5.prototype={
 V(){var s=$.aa()
-return new A.Tx(new A.aR(B.a4,s),new A.aR(B.a4,s),A.a(["\u0627\u0644\u0647\u064a\u0643\u0644","\u0627\u0644\u0643\u0647\u0631\u0628\u0627\u0621","\u0627\u0644\u0633\u0628\u0627\u0643\u0629"],t.s))}}
+return new A.Tx(new A.aR(B.a4,s),new A.aR(B.a4,s),A.a(["\u0627\u0644\u062a\u062d\u062f\u064a\u062b\u0627\u062a","\u0627\u0644\u062d\u0633\u0627\u0628\u0627\u062a"],t.s))}}
 A.Tx.prototype={
 bL(){var s,r=this
 r.d0()
