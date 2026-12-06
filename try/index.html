@@ -51,6 +51,25 @@
     } catch (e) { return 0; }
   };
   </script>
+  <script>
+  // الآيفون الجديد (iOS 26): شريط ✓ والأسهم فوق لوحة المفاتيح صار عائماً فوق الصفحة، والصفحة ما تنقص
+  // بمقداره، فيغطي أسفل خانة الكتابة. نرجّع ارتفاعه تقريباً حتى يرفع التطبيق الخانة فوقه (0 لغير ذلك)
+  window.maydanKeyboardBar = function () {
+    try {
+      var ua = navigator.userAgent;
+      if (!/iPhone|iPod/.test(ua)) return 0;
+      var standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+      if (!standalone) return 0;
+      var v = /Version\/(\d+)/.exec(ua);
+      if (v) return parseInt(v[1], 10) >= 26 ? 60 : 0;
+      // التطبيق المضاف للشاشة ما يذكر Version، وiOS 26 يثبّت رقم النظام على 18_6 أو أعلى
+      var o = /OS (\d+)_(\d+)/.exec(ua);
+      if (!o) return 0;
+      var maj = parseInt(o[1], 10), min = parseInt(o[2], 10);
+      return (maj > 18 || (maj === 18 && min >= 6)) ? 60 : 0;
+    } catch (e) { return 0; }
+  };
+  </script>
   <link rel="preload" href="assets/assets/fonts/ReadexPro-Bold.ttf" as="font" type="font/ttf" crossorigin>
   <meta name="theme-color" content="#FFFFFF">
   <script>
@@ -220,7 +239,7 @@
   </div>
   </div>
   <!--
-    You can customize the "flutter_bootstrap.js?v=20261205224404" script.
+    You can customize the "flutter_bootstrap.js?v=20261206071324" script.
     This is useful to provide a custom configuration to the Flutter loader
     or to give the user feedback during the initialization process.
 
@@ -581,6 +600,6 @@
     var e = document.getElementById('splash'); if (e) e.remove();
   });
   </script>
-  <script src="flutter_bootstrap.js?v=20261205224404" async></script>
+  <script src="flutter_bootstrap.js?v=20261206071324" async></script>
 </body>
 </html>
