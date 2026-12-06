@@ -56,7 +56,7 @@
   // بمقداره، فيغطي أسفل خانة الكتابة. نرجّع ارتفاعه تقريباً حتى يرفع التطبيق الخانة فوقه (0 لغير ذلك)
   // أداة فحص الكيبورد (مخفية): تتفعّل بخمس ضغطات على سطر الإصدار في الإعدادات، وتعرض قياسات الشاشة والكتابة
   (function () {
-    var st = { kd: 0, rep: 0, bi: 0, inp: 0, last: '', it: '', fl: '' }, box = null;
+    var st = { kd: 0, rep: 0, ku: 0, held: 0, gap: 0, mg: 9999, bi: 0, inp: 0, last: '', it: '', fl: '' }, box = null, down = {}, lastT = 0;
     function vv() { return window.visualViewport || { height: 0, offsetTop: 0, pageTop: 0, width: 0 }; }
     function safe(side) {
       try {
@@ -76,7 +76,7 @@
         ' · client ' + document.documentElement.clientHeight + ' · scrollY ' + Math.round(scrollY) + '\n' +
         'safe top ' + safe('top') + ' bottom ' + safe('bottom') + ' · standalone ' + (navigator.standalone === true) +
         ' · os ' + os + ' ver ' + ver + ' · bar ' + (window.maydanKeyboardBar ? window.maydanKeyboardBar() : '-') + '\n' +
-        'keydown ' + st.kd + ' repeat ' + st.rep + ' last ' + st.last + ' · beforeinput ' + st.bi + ' input ' + st.inp + ' ' + st.it + '\n' +
+        'keydown ' + st.kd + ' up ' + st.ku + ' held ' + st.held + ' gap ' + st.gap + '/' + st.mg + 'ms repeat ' + st.rep + ' last ' + st.last + ' · beforeinput ' + st.bi + ' input ' + st.inp + ' ' + st.it + '\n' +
         'flutter ' + st.fl;
     }
     function on() {
@@ -99,7 +99,11 @@
         return !!box;
       } catch (e) { return false; }
     };
-    document.addEventListener('keydown', function (e) { st.kd++; if (e.repeat) st.rep++; st.last = e.key; draw(); }, true);
+    document.addEventListener('keydown', function (e) {
+      var t = Date.now(); st.gap = lastT ? t - lastT : 0; lastT = t; if (st.gap && st.gap < st.mg) st.mg = st.gap;
+      st.kd++; if (e.repeat) st.rep++; if (down[e.key]) st.held++; down[e.key] = true; st.last = e.key; draw();
+    }, true);
+    document.addEventListener('keyup', function (e) { st.ku++; down[e.key] = false; draw(); }, true);
     document.addEventListener('beforeinput', function (e) { st.bi++; st.it = e.inputType + ':' + (e.data || '').length; draw(); }, true);
     document.addEventListener('input', function () { st.inp++; draw(); }, true);
     if (window.visualViewport) { visualViewport.addEventListener('resize', draw); visualViewport.addEventListener('scroll', draw); }
@@ -292,7 +296,7 @@
   </div>
   </div>
   <!--
-    You can customize the "flutter_bootstrap.js?v=20261206202957" script.
+    You can customize the "flutter_bootstrap.js?v=20261206205145" script.
     This is useful to provide a custom configuration to the Flutter loader
     or to give the user feedback during the initialization process.
 
@@ -653,6 +657,6 @@
     var e = document.getElementById('splash'); if (e) e.remove();
   });
   </script>
-  <script src="flutter_bootstrap.js?v=20261206202957" async></script>
+  <script src="flutter_bootstrap.js?v=20261206205145" async></script>
 </body>
 </html>
