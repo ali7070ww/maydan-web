@@ -54,6 +54,59 @@
   <script>
   // الآيفون الجديد (iOS 26): شريط ✓ والأسهم فوق لوحة المفاتيح صار عائماً فوق الصفحة، والصفحة ما تنقص
   // بمقداره، فيغطي أسفل خانة الكتابة. نرجّع ارتفاعه تقريباً حتى يرفع التطبيق الخانة فوقه (0 لغير ذلك)
+  // أداة فحص الكيبورد (مخفية): تتفعّل بخمس ضغطات على سطر الإصدار في الإعدادات، وتعرض قياسات الشاشة والكتابة
+  (function () {
+    var st = { kd: 0, rep: 0, bi: 0, inp: 0, last: '', it: '', fl: '' }, box = null;
+    function vv() { return window.visualViewport || { height: 0, offsetTop: 0, pageTop: 0, width: 0 }; }
+    function safe(side) {
+      try {
+        var d = document.createElement('div');
+        d.style.cssText = 'position:fixed;visibility:hidden;padding-bottom:env(safe-area-inset-' + side + ')';
+        document.body.appendChild(d);
+        var v = getComputedStyle(d).paddingBottom; d.remove(); return v;
+      } catch (e) { return '?'; }
+    }
+    function draw() {
+      if (!box) return;
+      var v = vv(), ua = navigator.userAgent;
+      var os = (/OS (\d+_\d+)/.exec(ua) || [])[1] || '-', ver = (/Version\/(\d+)/.exec(ua) || [])[1] || '-';
+      box.textContent =
+        'inner ' + innerWidth + 'x' + innerHeight + ' · screen ' + screen.width + 'x' + screen.height + ' · dpr ' + devicePixelRatio + '\n' +
+        'vv ' + Math.round(v.width) + 'x' + Math.round(v.height) + ' top ' + Math.round(v.offsetTop) + ' page ' + Math.round(v.pageTop || 0) +
+        ' · client ' + document.documentElement.clientHeight + ' · scrollY ' + Math.round(scrollY) + '\n' +
+        'safe top ' + safe('top') + ' bottom ' + safe('bottom') + ' · standalone ' + (navigator.standalone === true) +
+        ' · os ' + os + ' ver ' + ver + ' · bar ' + (window.maydanKeyboardBar ? window.maydanKeyboardBar() : '-') + '\n' +
+        'keydown ' + st.kd + ' repeat ' + st.rep + ' last ' + st.last + ' · beforeinput ' + st.bi + ' input ' + st.inp + ' ' + st.it + '\n' +
+        'flutter ' + st.fl;
+    }
+    function on() {
+      if (box) return;
+      box = document.createElement('div');
+      box.style.cssText = 'position:fixed;left:4px;right:4px;top:calc(env(safe-area-inset-top) + 4px);z-index:2147483647;' +
+        'background:rgba(0,0,0,.78);color:#fff;font:11px/1.35 monospace;white-space:pre-wrap;direction:ltr;' +
+        'padding:6px;border-radius:8px;pointer-events:none';
+      document.body.appendChild(box); draw();
+    }
+    window.maydanDiag = function (cmd, text) {
+      try {
+        if (cmd === 'toggle') {
+          var en = localStorage.getItem('maydan.kbdiag') === '1';
+          localStorage.setItem('maydan.kbdiag', en ? '0' : '1');
+          if (en) { if (box) box.remove(); box = null; } else on();
+          return !en;
+        }
+        if (cmd === 'flutter') { st.fl = text; draw(); }
+        return !!box;
+      } catch (e) { return false; }
+    };
+    document.addEventListener('keydown', function (e) { st.kd++; if (e.repeat) st.rep++; st.last = e.key; draw(); }, true);
+    document.addEventListener('beforeinput', function (e) { st.bi++; st.it = e.inputType + ':' + (e.data || '').length; draw(); }, true);
+    document.addEventListener('input', function () { st.inp++; draw(); }, true);
+    if (window.visualViewport) { visualViewport.addEventListener('resize', draw); visualViewport.addEventListener('scroll', draw); }
+    addEventListener('resize', draw);
+    try { if (localStorage.getItem('maydan.kbdiag') === '1') addEventListener('load', on); } catch (e) {}
+  })();
+
   window.maydanKeyboardBar = function () {
     try {
       var ua = navigator.userAgent;
@@ -239,7 +292,7 @@
   </div>
   </div>
   <!--
-    You can customize the "flutter_bootstrap.js?v=20261206195753" script.
+    You can customize the "flutter_bootstrap.js?v=20261206202957" script.
     This is useful to provide a custom configuration to the Flutter loader
     or to give the user feedback during the initialization process.
 
@@ -600,6 +653,6 @@
     var e = document.getElementById('splash'); if (e) e.remove();
   });
   </script>
-  <script src="flutter_bootstrap.js?v=20261206195753" async></script>
+  <script src="flutter_bootstrap.js?v=20261206202957" async></script>
 </body>
 </html>
