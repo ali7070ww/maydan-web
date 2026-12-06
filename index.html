@@ -111,6 +111,22 @@
     try { if (localStorage.getItem('maydan.kbdiag') === '1') addEventListener('load', on); } catch (e) {}
   })();
 
+  // كيبورد الآيفون داخل التطبيق يكرر الحرف مع الضغطة المطوّلة (الواتس ما يكرر). القياس من جوال المالك:
+  // كل تكرار يجي بـ keydown فيه repeat=true، والكتابة العادية (حتى «لل» و«مم») repeat=false.
+  // فنتجاهل الحروف المكررة فقط، ويبقى المسح المتكرر (⌫) شغّال
+  (function () {
+    if (!/iP(hone|od|ad)/.test(navigator.userAgent) && !(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return;
+    var block = false;
+    document.addEventListener('keydown', function (e) {
+      block = e.repeat === true && typeof e.key === 'string' && e.key.length === 1;
+      if (block) { e.preventDefault(); e.stopImmediatePropagation(); }
+    }, true);
+    document.addEventListener('beforeinput', function (e) {
+      if (block && e.inputType === 'insertText') { e.preventDefault(); e.stopImmediatePropagation(); }
+      block = false;
+    }, true);
+  })();
+
   window.maydanKeyboardBar = function () {
     try {
       var ua = navigator.userAgent;
@@ -296,7 +312,7 @@
   </div>
   </div>
   <!--
-    You can customize the "flutter_bootstrap.js?v=20261206213013" script.
+    You can customize the "flutter_bootstrap.js?v=20261206224444" script.
     This is useful to provide a custom configuration to the Flutter loader
     or to give the user feedback during the initialization process.
 
@@ -657,6 +673,6 @@
     var e = document.getElementById('splash'); if (e) e.remove();
   });
   </script>
-  <script src="flutter_bootstrap.js?v=20261206213013" async></script>
+  <script src="flutter_bootstrap.js?v=20261206224444" async></script>
 </body>
 </html>
