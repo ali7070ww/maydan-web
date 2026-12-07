@@ -90,8 +90,8 @@
     window.maydanDiag = function (cmd, text) {
       try {
         if (cmd === 'toggle') {
-          var en = localStorage.getItem('maydan.kbdiag') === '1';
-          localStorage.setItem('maydan.kbdiag', en ? '0' : '1');
+          var en = localStorage.getItem('maydan-demo.kbdiag') === '1';
+          localStorage.setItem('maydan-demo.kbdiag', en ? '0' : '1');
           if (en) { if (box) box.remove(); box = null; } else on();
           return !en;
         }
@@ -108,7 +108,7 @@
     document.addEventListener('input', function () { st.inp++; draw(); }, true);
     if (window.visualViewport) { visualViewport.addEventListener('resize', draw); visualViewport.addEventListener('scroll', draw); }
     addEventListener('resize', draw);
-    try { if (localStorage.getItem('maydan.kbdiag') === '1') addEventListener('load', on); } catch (e) {}
+    try { if (localStorage.getItem('maydan-demo.kbdiag') === '1') addEventListener('load', on); } catch (e) {}
   })();
 
   // كيبورد الآيفون داخل التطبيق يكرر الحرف مع الضغطة المطوّلة (الواتس ما يكرر). القياس من جوال المالك:
@@ -150,7 +150,7 @@
   (function () {
     try {
       // شاشة البداية بلون رأس آخر مظهر محفوظ (نص الساعة أبيض فوقها)
-      var c = JSON.parse(localStorage.getItem('maydan.chrome') || 'null');
+      var c = JSON.parse(localStorage.getItem('maydan-demo.chrome') || 'null');
       var top = c && c.top ? c.top : '#1F3D2E';
       var h = top.replace('#', ''), n = parseInt(h.length === 3 ? h.replace(/./g, '$&$&') : h, 16);
       // لون فاتح محفوظ من نسخة قديمة (الرأس الفاتح)؟ الساعة بيضاء فما تبان: نرجع لبنفسجي ميدان
@@ -189,8 +189,8 @@
     (function () {
       var ok = function (v) { return !!v && /^[A-Za-z0-9_-]{8,128}$/.test(v); };
       var ls = window.localStorage;
-      var get = function (n) { try { return ls.getItem('maydan.' + n) || ''; } catch (e) { return ''; } };
-      var set = function (n, v) { try { ls.setItem('maydan.' + n, v); } catch (e) {} };
+      var get = function (n) { try { return ls.getItem('maydan-demo.' + n) || ''; } catch (e) { return ''; } };
+      var set = function (n, v) { try { ls.setItem('maydan-demo.' + n, v); } catch (e) {} };
       try {
         var q = new URLSearchParams(location.search);
         var g = q.get('g'), l = q.get('l'), k = q.get('k');
@@ -312,7 +312,7 @@
   </div>
   </div>
   <!--
-    You can customize the "flutter_bootstrap.js?v=20261207090923" script.
+    You can customize the "flutter_bootstrap.js?v=20261207092110" script.
     This is useful to provide a custom configuration to the Flutter loader
     or to give the user feedback during the initialization process.
 
@@ -445,7 +445,7 @@
     document.documentElement.style.background = bg;
     document.body.style.background = 'transparent';
     document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
-    try { localStorage.setItem('maydan.chrome', JSON.stringify({ top: top, bottom: bottom, dark: dark, head: true })); } catch (e) {}
+    try { localStorage.setItem('maydan-demo.chrome', JSON.stringify({ top: top, bottom: bottom, dark: dark, head: true })); } catch (e) {}
   };
   // ---------- الصور والفيديو ----------
   // يفتح الكاميرا مباشرة (capture) أو معرض الصور (multiple)، ويرجع الملفات كبايتات
@@ -618,7 +618,7 @@
     var dbp = null;
     function db() {
       if (!dbp) dbp = new Promise(function (ok, no) {
-        var r = indexedDB.open('maydan', 1);
+        var r = indexedDB.open('maydan-demo', 1);
         r.onupgradeneeded = function () { r.result.createObjectStore('kv'); };
         r.onsuccess = function () { ok(r.result); };
         r.onerror = function () { dbp = null; no(r.error); };
@@ -673,6 +673,6 @@
     var e = document.getElementById('splash'); if (e) e.remove();
   });
   </script>
-  <script src="flutter_bootstrap.js?v=20261207090923" async></script>
+  <script src="flutter_bootstrap.js?v=20261207092110" async></script>
 </body>
 </html>
