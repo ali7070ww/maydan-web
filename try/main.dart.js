@@ -176234,8 +176234,8 @@ gAF(){var s,r,q=this,p=q.d
 if(p===$){s=t.q
 r=q.c.v(s).f.z
 r=r==null?null:r.c
-if(r==null)s=q.c.v(s).f.a.gJe()?"\u0639\u0644\u064a \u0627\u0644\u0645\u0637\u064a\u0631\u064a":""
-else s=r
+if(B.e.W(r==null?"":r).length!==0)s=q.c.v(s).f.z.c
+else s=q.c.v(s).f.a.gJe()?"\u0639\u0644\u064a \u0627\u0644\u0645\u0637\u064a\u0631\u064a":""
 r=$.a9()
 q.d!==$&&A.av()
 p=q.d=new A.aR(new A.bA(s,B.al,B.a7),r)}return p},
