@@ -255,6 +255,28 @@
   </script>
   <script>
     // تصدير PDF: يفتح نسخة للطباعة في نافذة جديدة (منها «حفظ كـ PDF»)
+    // مشاركة ملف (للواتس وغيره) من قائمة المشاركة في الجوال: التجهيز أولاً، والمشاركة بضغطة ثانية
+    // (الآيفون يرفض المشاركة إذا تأخرت عن ضغطة المستخدم بسبب التحميل)
+    window.maydanPrepShare = async function (url, name, mime) {
+      try {
+        window.maydanShareFile = null;
+        var r = await fetch(url);
+        if (!r.ok) return false;
+        var b = await r.blob();
+        var f = new File([b], name, { type: mime || b.type || 'application/octet-stream' });
+        window.maydanShareFile = f;
+        return !!(navigator.canShare && navigator.canShare({ files: [f] }));
+      } catch (e) { return false; }
+    };
+    window.maydanDoShare = function (text) {
+      try {
+        var f = window.maydanShareFile;
+        var d = f ? { files: [f] } : {};
+        if (text) d.text = text;
+        navigator.share(d).catch(function () {});
+        return true;
+      } catch (e) { return false; }
+    };
     window.maydanPrint = function (html) {
       var w = window.open('', '_blank');
       if (!w) {
@@ -312,7 +334,7 @@
   </div>
   </div>
   <!--
-    You can customize the "flutter_bootstrap.js?v=20261209025410" script.
+    You can customize the "flutter_bootstrap.js?v=20261209025956" script.
     This is useful to provide a custom configuration to the Flutter loader
     or to give the user feedback during the initialization process.
 
@@ -673,6 +695,6 @@
     var e = document.getElementById('splash'); if (e) e.remove();
   });
   </script>
-  <script src="flutter_bootstrap.js?v=20261209025410" async></script>
+  <script src="flutter_bootstrap.js?v=20261209025956" async></script>
 </body>
 </html>
