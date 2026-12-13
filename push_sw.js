@@ -1,6 +1,6 @@
 // ميدان — عامل الخلفية للإشعارات
 // نسخة البناء: تتغيّر مع كل نشر فتُحذف ملفات النسخة السابقة من ذاكرة الجهاز
-const BUILD = '20261209194203';
+const BUILD = '20261214025342';
 const SHELL = 'maydan-shell-' + BUILD;
 
 self.addEventListener('install', () => self.skipWaiting());
@@ -18,6 +18,9 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // Supabase وغيرها: لا نتدخل
+  // نسخة العرض /try/ لها عاملها ومساحتها: عامل التطبيق الفعلي ما يلمس ملفاتها (والعكس)
+  const inTry = url.pathname.includes('/try/');
+  if (inTry !== self.registration.scope.includes('/try/')) return;
   if (url.pathname.endsWith('push_sw.js')) return;
   const isPage = req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('index.html');
   e.respondWith((async () => {
