@@ -295,15 +295,6 @@
       return true;
     };
   </script>
-  <style>
-  /* فراغ أسفل الشاشة في الآيفون (التطبيق المضاف للشاشة الرئيسية، خلل WebKit في iOS 26):
-     الصفحة تفتح أقصر من الشاشة بمقدار شريط الساعة ما دامت أقصر منها. نخلي الجذر بطول الشاشة الكامل
-     في وضع التطبيق المثبّت فقط، فيكبر العرض لكامل الشاشة ويرسم Flutter من جديد. المتصفح العادي ما يتأثر */
-  html, body { height: 100%; }
-  @media (display-mode: standalone), (display-mode: fullscreen) {
-    html, body { height: 100vh; min-height: 100lvh; }
-  }
-  </style>
 </head>
 <body style="margin:0">
   <style>
@@ -346,7 +337,7 @@
   </div>
   </div>
   <!--
-    You can customize the "flutter_bootstrap.js?v=20261217020718" script.
+    You can customize the "flutter_bootstrap.js?v=20261217023950" script.
     This is useful to provide a custom configuration to the Flutter loader
     or to give the user feedback during the initialization process.
 
@@ -707,6 +698,6 @@
     var e = document.getElementById('splash'); if (e) e.remove();
   });
   </script>
-  <script src="flutter_bootstrap.js?v=20261217020718" async></script>
+  <script src="flutter_bootstrap.js?v=20261217023950" async></script>
 </body>
 </html>
