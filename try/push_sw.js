@@ -1,6 +1,6 @@
 // ميدان — عامل الخلفية للإشعارات
 // نسخة البناء: تتغيّر مع كل نشر فتُحذف ملفات النسخة السابقة من ذاكرة الجهاز
-const BUILD = 'demo-20261218135651';
+const BUILD = 'demo-20261218151535';
 const SHELL = 'maydan-demo-shell-' + BUILD;
 
 self.addEventListener('install', () => self.skipWaiting());
