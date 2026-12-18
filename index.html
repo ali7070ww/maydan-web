@@ -151,10 +151,10 @@
     try {
       // شاشة البداية بلون رأس آخر مظهر محفوظ (نص الساعة أبيض فوقها)
       var c = JSON.parse(localStorage.getItem('maydan.chrome') || 'null');
-      var top = c && c.top ? c.top : '#1F3D2E';
+      var top = c && c.top ? c.top : '#7C3AED';
       var h = top.replace('#', ''), n = parseInt(h.length === 3 ? h.replace(/./g, '$&$&') : h, 16);
       // لون فاتح محفوظ من نسخة قديمة (الرأس الفاتح)؟ الساعة بيضاء فما تبان: نرجع لبنفسجي ميدان
-      if (((n >> 16) & 255) * .299 + ((n >> 8) & 255) * .587 + (n & 255) * .114 > 150) top = '#1F3D2E';
+      if (((n >> 16) & 255) * .299 + ((n >> 8) & 255) * .587 + (n & 255) * .114 > 150) top = '#7C3AED';
       var dark = true;
       document.querySelector('meta[name=theme-color]').setAttribute('content', top);
       document.documentElement.style.background = top;
@@ -337,7 +337,7 @@
   </div>
   </div>
   <!--
-    You can customize the "flutter_bootstrap.js?v=20261217180602" script.
+    You can customize the "flutter_bootstrap.js?v=20261218132527" script.
     This is useful to provide a custom configuration to the Flutter loader
     or to give the user feedback during the initialization process.
 
@@ -698,6 +698,6 @@
     var e = document.getElementById('splash'); if (e) e.remove();
   });
   </script>
-  <script src="flutter_bootstrap.js?v=20261217180602" async></script>
+  <script src="flutter_bootstrap.js?v=20261218132527" async></script>
 </body>
 </html>
